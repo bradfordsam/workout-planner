@@ -88,6 +88,20 @@ S.view='dash';
  ['combatTestHTML(todayDay())','combatTestHTML'],
 ].forEach(([expr,label])=>{const out=call(expr,label);if(out!==null)clean(out,label);});
 
+// EMOM 20 shows a DB weight for its loaded moves, not reps only: the squat
+// and the RDL carry an estimator weight in lb ea DBs, the bodyweight push-up
+// and pull-up carry none. Open the card first — collapsed it shows no rows.
+get('S.emomOpen=true');
+const emomOut=call('emomHTML(todayDay())','emomHTML open');
+if(emomOut!==null){
+  clean(emomOut,'emomHTML open');
+  ok(emomOut.includes('Heels Elevated Front Rack Squat'),'emom shows the squat');
+  ok(/Heels Elevated Front Rack Squat[\s\S]{0,120}lb ea DBs/.test(emomOut),'emom squat shows a DB weight');
+  ok(/Dumbbell RDL[\s\S]{0,120}lb ea DBs/.test(emomOut),'emom RDL shows a DB weight');
+  ok(!/Feet Elevated Push-ups[\s\S]{0,120}lb ea DBs/.test(emomOut),'emom push-up shows no DB weight');
+}
+get('S.emomOpen=false');
+
 // ─── 2. The new Plan-screen cards, in every block state ───
 clean(call('blockPlanHTML()','blockPlanHTML draft'),'blockPlanHTML (draft, not started)');
 clean(call('stapleLockPlanHTML()','stapleLockPlanHTML'),'stapleLockPlanHTML');

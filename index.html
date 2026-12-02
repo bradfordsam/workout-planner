@@ -9292,10 +9292,32 @@ function emomHTML(dd){
       <button class='btn btn-g btn-sm' data-action='emom-toggle' style='width:auto;flex-shrink:0'>Open</button>
     </div>`;
   }
+  // EMOM showed reps only, no load — so the DB squat (and RDL) read as
+  // bodyweight. Loaded moves now show the same estimateStartingWeight opener
+  // a normal session shows (own history first, then a comparable lift, then
+  // the cold-start default), snapped DOWN to a pair actually on hand at this
+  // gym, same rule as renderWorkout's DB cap. Bodyweight moves (push-ups,
+  // pull-ups) show no weight. The emom-finish log still records weight 0:
+  // it stores TOTAL reps in one set entry, and a >0 weight there would read
+  // as a 50-rep working set to loggedBaseline/progression.
+  const emomWeight=m=>{
+    const def=m.def;
+    if(!def||def.noWeight)return'';
+    const est=estimateStartingWeight(m.id,S.logs,MOVEMENT_CLASS);
+    if(!est||!(est.weight>0))return'';
+    const isDb=!!(def.eq?.includes('dumbbells')&&!def.eq?.includes('barbell'));
+    let w=est.weight;
+    if(isDb){
+      const preset=EQUIPMENT_PRESETS[key];
+      if(preset?.dumbbellWeights)w=roundToAvailable(w,preset.dumbbellWeights);
+      else if(preset?.dumbbellMax)w=Math.min(w,preset.dumbbellMax);
+    }
+    return` &middot; ${w} ${isDb?'lb ea DBs':'lb'}`;
+  };
   const rows=moves.map((m,i)=>`<div class='wu-row'>
     <span class='wu-set' style='width:26px;font-size:11px'>A${i+1}</span>
     <span class='wu-val'${m.available?'':" style='opacity:.5;text-decoration:line-through'"}>${m.name}</span>
-    <span style='color:var(--mut);font-size:12px'> &middot; ${m.reps} reps</span>
+    <span style='color:var(--mut);font-size:12px'> &middot; ${m.reps} reps${emomWeight(m)}</span>
   </div>`).join('');
   const rxNote=rx?`<div style='font-size:11px;color:var(--acc);margin-top:8px;line-height:1.6'>&#11088; <strong>Tonight's call.</strong> ${emomDaysSince()===Infinity?'You have never run it':`It has been ${emomDaysSince()} days`} — due every ${EMOM_EVERY_DAYS}. ${rx.gymName} has all four movements and the evening has the ${rx.needed} min it needs.</div>`:'';
   const gap=missing.length?`<div style='font-size:11px;color:var(--warn);margin-top:8px;line-height:1.6'>&#129520; ${missing.map(m=>m.name).join(' and ')} can't be done here — cycle the rest and it's still a session, but it isn't the prescribed one.</div>`:'';

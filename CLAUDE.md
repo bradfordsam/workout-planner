@@ -600,7 +600,11 @@ the harness can act on an EVENT — see `.claude/settings.json` +
     day (the pull-up minutes and 100 submaximal reps are the same tissue) or
     alongside the Pyramid or Cindy. One set entry per movement holding TOTAL reps,
     because a per-round breakdown reads as N working sets to anything that doesn't
-    know about the `emom` flag.
+    know about the `emom` flag. Loaded moves now show an `estimateStartingWeight`
+    opener on the card (DBs in `lb ea`, snapped down to the gym's rack) — the card
+    used to show reps only, so the DB squat read as bodyweight. Bodyweight moves
+    show no weight, and the finish log still records weight 0 so the total-reps
+    entry doesn't pollute `loggedBaseline` / progression.
   - **EMOM is also a custom-session structure** (`CUSTOM_STRUCTURES`:
     straight / paired / emom). It is **timing, not volume** — same sets, same reps
     — so MRV, recovery and the ledgers price an EMOM exactly as they price the same
