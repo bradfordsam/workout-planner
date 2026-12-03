@@ -146,16 +146,54 @@ ok(thin3>0&&thin3<=4,'a 3-evening week has very few lift slots (got '+thin3+')')
 ok(String(call('blockPlanHTML()','thin warn')).includes('leaves nothing for the others'),
    'a 2-muscle emphasis on a thin schedule shows the warning');
 S.cfg.block.emphasis=['shoulders'];
-ok(!String(call('blockPlanHTML()','thin warn off')).includes('leaves nothing for the others'),
-   'a 1-muscle emphasis on the same schedule does not');
+// RDJ (2026-12-02): the 35-min cap thins the 3-evening week to 2 slots, so
+// even a single emphasis muscle now trips the warning (2 < 4) — the warning
+// is doing its job, the schedule genuinely has nothing left for the others.
+ok(String(call('blockPlanHTML()','thin warn rdj')).includes('leaves nothing for the others'),
+   'RDJ thins the 3-evening week to 2 slots, so even 1-muscle emphasis warns');
 get('DAILY_MAX_EXTRA_MINS.evening=12,DAILY_MAX_EXTRA_MINS.lunch=2');
 clean(call('blockPlanHTML()','blockPlanHTML thin'),'blockPlanHTML (thin schedule)');
 S.cfg.block.emphasis=['shoulders','back'];
 S.weekPlan.availability=savedAv;
+// RDJ + the century host move: the full schedule holds 7 slots (was 8),
+// still above the 6 a 2-muscle emphasis needs — no warning. Before the host
+// move it read 5 and warned; moving the hundred to lunch restored the two
+// evening sessions it had eaten.
 ok(!String(call('blockPlanHTML()','thin warn full')).includes('leaves nothing for the others'),
    'the full schedule shows no thin warning');
+S.cfg.block.emphasis=['shoulders'];
+ok(!String(call('blockPlanHTML()','thin warn full 1')).includes('leaves nothing for the others'),
+   'a 1-muscle emphasis still fits the RDJ full schedule');
+S.cfg.block.emphasis=['shoulders','back'];
 ok(call('weeklyLiftSlots(S.weekPlan.availability)','weeklyLiftSlots full')>=5,
    'the full schedule has room for a 2-muscle emphasis');
+
+// ─── 2b. RDJ 35-minute rule ───
+ok(call('rdj35On()','rdj35On')===true,'RDJ 35-minute rule defaults on');
+ok(call('rdj35Cap(60)','rdj cap 60')===35,'RDJ caps a 60-min evening to 35');
+ok(call('rdj35Cap(90)','rdj cap 90')===35,'RDJ caps a 90-min evening to 35');
+ok(call('rdj35Cap(35)','rdj cap 35')===35,'a 35-min evening is already at the cap');
+ok(call('eveningLifts(60,2,defaultAvailability(),"ymca")','rdj eve60')===call('eveningLifts(35,2,defaultAvailability(),"ymca")','rdj eve35'),'a 60-min evening prices exactly like a 35-min one while RDJ is on');
+ok(call('eveningLifts(60,2,defaultAvailability(),"ymca")','rdj eve lifts')===2,'a capped evening holds 2 lifts');
+const rdjPlan=call('sessionPlan({mins:35,dow:2,av:defaultAvailability(),isLunch:false,lifts:2})','rdj sessionPlan');
+ok(rdjPlan&&rdjPlan.total<=35,'a 35-min evening session plan fits in 35 (got '+(rdjPlan&&rdjPlan.total)+')');
+ok(rdjPlan&&!rdjPlan.items.some(i=>i.key==='dailymax'),'no daily-max extra sets on a 35-min evening');
+ok(rdjPlan&&!rdjPlan.items.some(i=>i.key==='finisher'),'no finisher stacked on a 35-min evening');
+ok(rdjPlan&&rdjPlan.items.some(i=>i.key==='prep'&&i.mins===4),'a 35-min evening uses the abbreviated 4-min prep');
+ok(call('rdj35PlanHTML()','rdj card').includes('35'),'Plan screen shows the RDJ card');
+ok(call("centuryHostFor(2,S.weekPlan.availability)",'rdj century host')==='lunch','RDJ moves the century to lunch on a lunch+evening day');
+get('S.cfg.rdj35=false');
+ok(call("centuryHostFor(2,S.weekPlan.availability)",'rdj off century host')==='eve','RDJ off: the century goes back to the evening');
+get('S.cfg.rdj35=true');
+ok(call('pyramidEveMins()','rdj pyramid mins')<=35,'the pyramid never prescribes on a capped night');
+// Off lifts the CAP, not the box pricing: the 35-minute efficiency pricing
+// keys off the box size, so a hand-picked 35 still fits 2 lifts with RDJ off
+// (prep 4, no daily-max extra). What changes is that long evenings are long
+// again — a 90-min evening buys 4 lifts, not the capped 2.
+get('S.cfg.rdj35=false');
+ok(call('eveningLifts(90,2,defaultAvailability(),"ymca")','rdj off eve90')>call('eveningLifts(35,2,defaultAvailability(),"ymca")','rdj off eve35'),'RDJ off: a 90-min evening buys more lifts than a 35-min one');
+ok(call('eveningLifts(35,2,defaultAvailability(),"ymca")','rdj off eve35b')===2,'RDJ off: a hand-picked 35 still fits 2 lifts');
+get('S.cfg.rdj35=true');
 
 // ─── 3. Staple lock ───
 ok(call('stapleLockOn()','stapleLockOn')===true,'staple lock defaults on');

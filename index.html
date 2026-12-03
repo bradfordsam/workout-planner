@@ -1733,8 +1733,8 @@ const TMPLS = {
 // ~2 min ramps in a typical 3-muscle-group day), and a ~5 min post-set
 // cool-down — none of which existed when these numbers were first set. Each
 // tier's exercise count is cut by 1 to make room for that real, fixed
-// overhead; 30 is unreachable via the UI (evening/weekend picker only offers
-// 45/60/75/90) and left alone.
+// overhead; 30 is unreachable via the UI (evening/weekend picker offers
+// 35/45/60/75/90) and left alone.
 const EX_LIMIT={30:2,45:3,60:4,75:5,90:6};
 // Same scale, read at an ARBITRARY number of minutes rather than at one of the
 // five tier keys: take the largest tier the session still affords. The old
@@ -2009,7 +2009,7 @@ const MNAME={chest:'Chest',back:'Back',shoulders:'Shoulders',biceps:'Biceps',tri
 // ─────────────────────────────────────────────
 let S={
   view:'setup',step:1,
-  cfg:{days:5,mins:60,goal:'lean',bodyLbs:199,hipCaution:true,conditioning:true,longevity:false,
+  cfg:{days:5,mins:60,goal:'lean',bodyLbs:199,hipCaution:true,conditioning:true,longevity:false,rdj35:true,
     dailyPushups:30,pushupSeeded:true, // reps done every morning outside sessions; 0 = habit off
     // ohp/push_press/db_push_press/thrusters: ANY standing overhead press
     // aggravates the lower back (2026-07-27) — pressing overhead from a
@@ -2135,6 +2135,10 @@ function load(){
       // all, and `pairedSetsOn` tests === true, so the migration is only about
       // making the Plan-screen checkbox render in a known state.
       if(S.cfg.pairedSets===undefined)S.cfg.pairedSets=false;
+      // RDJ 35-MINUTE RULE (2026-12-02): on unless Sam turns it off — the
+      // toggle IS the rule, so a saved cfg from before it shipped must start
+      // with it ON, not with a missing key reading as off.
+      if(S.cfg.rdj35===undefined)S.cfg.rdj35=true;
       // migrate skipDays → availability
       if(S.weekPlan?.skipDays&&!S.weekPlan.availability){
         const av=defaultAvailability();
@@ -2930,7 +2934,17 @@ function centuryHostFor(dow,av){
   const d=av[dow]||{};
   const hasLunch=dow>=1&&dow<=5&&d.lunch!==false;
   const hasEve=(dow===0||dow===6)?!!d.on:!!d.eve?.on;
-  if(hasLunch&&hasEve)return S.cfg?.centuryWhen==='lunch'?'lunch':'eve';
+  if(hasLunch&&hasEve){
+    // RDJ (2026-12-02): a 35-minute evening hosting the hundred has no room
+    // for lifts, so the century moves to the lunch on days that have one — the
+    // lunch century is the established pattern (0 lifts, abbreviated prep) and
+    // the evening keeps its lifting, including the heavy leg mandate that only
+    // lives there. Computed, never stored: cfg.centuryWhen is untouched, so
+    // turning RDJ off restores his pick. Eve-only days still host on the
+    // evening and that session is century-only (see eveningLifts).
+    if(rdj35On())return'lunch';
+    return S.cfg?.centuryWhen==='lunch'?'lunch':'eve';
+  }
   if(hasLunch)return'lunch';
   if(hasEve)return'eve';
   return null;
@@ -2979,8 +2993,12 @@ function centuryDows(av){
   // sessions (measured: 50 sessions → 20 over 10 weeks). The protocol's own range
   // is "2–3× a week", so the low end is available and costs nothing structural —
   // spend it here and keep CENTURY_KEEP_LIFTING_DAYS days that still lift.
-  // Days whose host is an EVENING don't count against this: those keep their
-  // lifting, just one exercise lighter.
+// Days whose host is an EVENING don't count against this: those keep their
+// lifting, just one exercise lighter. RDJ EXCEPTION (2026-12-02): a capped
+// 35-minute evening hosting the hundred has no room for lifts at all
+// (eveningLifts returns 0), so those days DO lose their lifting — the host
+// move in centuryHostFor is what keeps that rare, putting the century on the
+// lunch wherever one exists and leaving only eve-only days century-only.
   const trainDays=trainingDayCount(av);
   const fill=(order,seed)=>{
     const out=seed?seed.slice():[];
@@ -3346,10 +3364,11 @@ function pyramidEveSlot(){
 // was set today; otherwise the availability slot's own length, which is what
 // genProgram builds the session from (slot.mins) and, on a weekend, the ONLY
 // place the length is recorded — getEveningMins alone falls through to the
-// generic S.cfg.mins and never sees it.
+// generic S.cfg.mins and never sees it. RDJ caps the answer at 35, so the
+// pyramid (which needs a 75-minute night) never prescribes on a capped night.
 function pyramidEveMins(){
-  if(S.eveningMins&&S.eveningMins.date===todayStr())return S.eveningMins.mins;
-  return pyramidEveSlot().mins||getEveningMins();
+  if(S.eveningMins&&S.eveningMins.date===todayStr())return rdj35Cap(S.eveningMins.mins);
+  return rdj35Cap(pyramidEveSlot().mins||getEveningMins());
 }
 // Equipment key for tonight. Falls back to the apartment gym (his home base, and
 // it has a bar) rather than the YMCA, since the whole appeal of this session is
@@ -4091,19 +4110,22 @@ function sessionPlan({mins,dow,av,equipmentKey,isLunch,lifts,perLiftMins}){
   // A lunch that hosts the century gets the abbreviated prep, same figure the
   // ledger reserves — the two must agree or the card contradicts the lift count.
   const centuryLunch=!!isLunch&&centuryChg>0;
-  push('prep','Prep & mobility',isLunch?(centuryLunch?PREP_BUDGET_MINS.centuryLunch:PREP_BUDGET_MINS.lunch):PREP_BUDGET_MINS.evening);
+  // RDJ 35-minute box (evenings only — lunch has its own ledger): abbreviated
+  // prep, no daily-max extra sets, no finisher stacked on the lifts.
+  const rdjBox=!isLunch&&isRdj35Box(mins);
+  push('prep','Prep & mobility',isLunch?(centuryLunch?PREP_BUDGET_MINS.centuryLunch:PREP_BUDGET_MINS.lunch):(rdjBox?RDJ35_PREP_MINS:PREP_BUDGET_MINS.evening));
   const per=perLiftMins||perLiftMinsFor(isLunch?lunchExMins():EVENING_EX_MINS);
   if(lifts>0)push('lifts',`${lifts} lift${lifts>1?'s':''}`,Math.round(lifts*per));
   // Priced separately from the lifts above — 2 quick sets at CALF_TOPUP_MINS,
   // not a full per-lift charge. Skipped on a century lunch, matching the
   // ledger and the actual buildSession append.
-  if(!centuryLunch&&lifts>0)push('dailymax','Daily max (extra heavy sets)',dailyMaxExtraMins(dow,!!isLunch),'work up to a single, then '+(isLunch?DAILY_MAX_SETS.lunch:DAILY_MAX_SETS.evening)+' at 85–90%');
+  if(!centuryLunch&&lifts>0&&!rdjBox)push('dailymax','Daily max (extra heavy sets)',dailyMaxExtraMins(dow,!!isLunch),'work up to a single, then '+(isLunch?DAILY_MAX_SETS.lunch:DAILY_MAX_SETS.evening)+' at 85–90%');
   if(!centuryLunch&&needsCalfTopUp())push('calf','Calf raises (weekly top-up)',CALF_TOPUP_MINS,`${calfSetsThisWeek()}/${CALF_WEEKLY_TARGET_SETS} sets so far this week`);
   if(centuryChg>0)push('century','Pull-up Century',centuryChg,centuryLunch?'this is the session':'median of your timed sessions');
   // Covered-ness is a property of the DAY, not of this session's charge — a
   // lunch on a day that still ends in 100 pull-ups has its conditioning too.
   const conditioningCovered=centuryDows(av).includes(dow);
-  if(S.cfg?.conditioning&&!conditioningCovered){
+  if(S.cfg?.conditioning&&!conditioningCovered&&!rdjBox){
     const f=getFinisher(dow,!!isLunch,equipmentKey);
     const afford=isLunch?!!lunchBudget(dow,av,mins).finisher:true;
     if(f&&afford)push('finisher',f.name,f.mins||8);
@@ -4174,7 +4196,7 @@ function eveningLifts(mins,dow,av,equipmentKey){
   // and a 75-min evening collapsed to a single lift. exLimitFor still supplies
   // the CEILING off the stated length (a long evening shouldn't sprawl into
   // eight exercises); it just no longer does the arithmetic.
-  const box=mins||60;
+  const box=rdj35Cap(mins||60);
   // 0 unless this evening is the session actually HOSTING the century (see
   // centuryChargeFor). It used to bill every century dow, which on a
   // lunch+evening day meant the same hundred pull-ups came out of the lunch box
@@ -4186,7 +4208,10 @@ function eveningLifts(mins,dow,av,equipmentKey){
   // evening could end up 15 minutes over.
   const conditioningCovered=centuryDows(av).includes(dow);
   let finisher=0;
-  if(S.cfg?.conditioning&&!conditioningCovered){
+  // RDJ: no finisher stacked on a 35-minute session — at 8+ min it costs a
+  // lift, and the lifts are the session. Conditioning stays on lunch Zone 2
+  // and on longer days.
+  if(S.cfg?.conditioning&&!conditioningCovered&&!isRdj35Box(box)){
     const f=getFinisher(dow,false,equipmentKey);
     if(f)finisher=f.mins||8;
   }
@@ -4206,11 +4231,25 @@ function eveningLifts(mins,dow,av,equipmentKey){
   // prep, the lifting, the century if this evening hosts it, the finisher, and
   // the calf top-up. Charging six (the full itemised plan) reserved buffer for
   // blocks that get shed anyway and quietly cost a lift at 75 and 90 minutes.
-  const fixed=PREP_BUDGET_MINS.evening+century+finisher+calfTopUp+dailyMaxExtraMins(dow,false)+transitionMins(4);
+  // RDJ: abbreviated prep and no daily-max extra on a 35-minute box — the
+  // extra 12 min alone costs a whole second lift. Three transition pieces
+  // (prep, lifts, calf) instead of four; the century and finisher are already
+  // out or zero on this box. Priced the same way sessionPlan prices it, so
+  // the lift count and the rendered clock cannot disagree.
+  const rdj=isRdj35Box(box);
+  const prep=rdj?RDJ35_PREP_MINS:PREP_BUDGET_MINS.evening;
+  const dailyMax=rdj?0:dailyMaxExtraMins(dow,false);
+  const fixed=prep+century+finisher+calfTopUp+dailyMax+transitionMins(rdj?3:4);
   // EX_LIMIT is the ceiling only. The tiers are calibrated as prep plus N lifts
   // at EVENING_EX_MINS (60 → 12 + 4×12), so the two agree on an empty evening
   // and diverge only by what's actually prescribed on top.
-  return Math.max(1,Math.min(exLimitFor(box),Math.floor((box-fixed)/perLiftMinsFor(EVENING_EX_MINS))));
+  const raw=Math.min(exLimitFor(box),Math.floor((box-fixed)/perLiftMinsFor(EVENING_EX_MINS)));
+  // A century on a 35-minute evening IS the session, the same rule lunch
+  // already applies (lunchBudget: a century lunch lifts nothing). The floor
+  // of one lift below is for ordinary evenings; forcing one here would
+  // prescribe a lift the box cannot hold.
+  if(century>0&&rdj&&raw<1)return 0;
+  return Math.max(1,raw);
 }
 
 // Everything that spends the lunch box, in priority order. `av` is passed
@@ -4602,11 +4641,11 @@ function genProgram(cfg,av,workoutHistoryLog){
   [1,2,3,4,5].forEach(dow=>{
     const d=av[dow]||{};
     if(d.lunch!==false)lunchSlots.push({dow,isLunch:true,mins:40,loc:'ymca',key:`${dow}-lunch`,equipmentKey:d.lunchEquipment||'ymca'});
-    if(d.eve?.on)eveSlots.push({dow,isLunch:false,mins:d.eve.mins||60,loc:d.eve.loc||'ymca',key:`${dow}-eve`,equipmentKey:d.eve.equipment||'ymca'});
+    if(d.eve?.on)eveSlots.push({dow,isLunch:false,mins:rdj35Cap(d.eve.mins||60),loc:d.eve.loc||'ymca',key:`${dow}-eve`,equipmentKey:d.eve.equipment||'ymca'});
   });
   [6,0].forEach(dow=>{
     const d=av[dow]||{};
-    if(d.on)eveSlots.push({dow,isLunch:false,mins:d.mins||60,loc:d.loc||'ymca',key:`${dow}-wknd`,equipmentKey:d.equipment||'ymca'});
+    if(d.on)eveSlots.push({dow,isLunch:false,mins:rdj35Cap(d.mins||60),loc:d.loc||'ymca',key:`${dow}-wknd`,equipmentKey:d.equipment||'ymca'});
   });
   if(!lunchSlots.length&&!eveSlots.length){
     const ps=S.cfg?.planStartDow??1;
@@ -5862,7 +5901,7 @@ function weeklySetCapacity(av){
   // Evenings go through exLimitFor rather than `EX_LIMIT[mins]||5` so a length
   // that isn't one of the five tier keys degrades to the tier below instead of
   // falling through to the LONGEST session on the scale.
-  const eveSets=(dow,mins)=>3*exLimitFor(mins||60);
+  const eveSets=(dow,mins)=>3*exLimitFor(rdj35Cap(mins||60));
   [1,2,3,4,5].forEach(dow=>{const d=av[dow]||{};
     if(d.lunch!==false)sets+=lunchSets(dow);
     if(d.eve?.on)sets+=eveSets(dow,d.eve.mins);
@@ -6991,8 +7030,8 @@ function loggedExRows(log){
 }
 
 function getEveningMins(){
-  if(S.eveningMins&&S.eveningMins.date===todayStr())return S.eveningMins.mins;
-  return S.cfg.mins;
+  if(S.eveningMins&&S.eveningMins.date===todayStr())return rdj35Cap(S.eveningMins.mins);
+  return rdj35Cap(S.cfg.mins);
 }
 
 function getEveningLocation(){
@@ -7001,7 +7040,7 @@ function getEveningLocation(){
 }
 
 function pickEveningExercises(day,sessionMins){
-  const limit=EX_LIMIT[sessionMins]||5;
+  const limit=exLimitFor(rdj35Cap(sessionMins));
   // Use session's equipment - for evening sessions, get it from availability
   const today=todayDow();
   const av=S.weekPlan?.availability||{};
@@ -8936,6 +8975,30 @@ const SHOULDER_REHAB_POOL=[
 // over 3 seconds", "hold 1 sec") and a stated time otherwise wins over the reps.
 const shoulderRehabPrepItems=()=>SHOULDER_REHAB_POOL.map(it=>({...it,iso:true,d:it.d.replace(/^2–3 × 15(\/side)? · /,(m,s)=>'1 × 15 (15 reps'+(s||'')+') · ')}));
 const PREP_BUDGET_MINS={lunch:6,evening:15,centuryLunch:4};
+// ── RDJ 35-MINUTE RULE (2026-12-02) ──
+// Robert Downey Jr., The LIVING Room podcast: keep sessions to 35 minutes,
+// "really efficient", so they are too short to justify skipping — consistency
+// over duration ("consistency is everything"). Men's Health UK, 2026-12-02:
+// "At 61, Robert Downey Jr. swears by this 35-minute workout rule: 'I've
+// never had a trainer say that'". His old pattern is the warning: endless,
+// unnecessarily grueling sessions he then compensated for by eating freely.
+// The rule is a TIME BOX, not a program: the same lifts, sized to fit 35
+// minutes honestly. That is why the pricing keys off the BOX, not the toggle:
+// any 35-minute evening — picked by hand or capped by the toggle — gets the
+// abbreviated prep, no finisher stacked on top, and no daily-max extra sets,
+// because at 12 min the daily-max extra alone costs a whole second lift.
+// Lunch is already a 35–40 minute box and is untouched. CENTURY: the host
+// moves to lunch wherever a lunch exists (see centuryHostFor) — otherwise
+// every evening would be century-only and the heavy leg mandate, which only
+// lives on evenings, would vanish with them.
+const RDJ35_MINS=35;
+// The app's existing abbreviated prep (PREP_BUDGET_MINS.centuryLunch): the
+// fixed decompression/desk-reversal blocks plus about a minute of rotation.
+// Reused, not a second magic number with a second meaning.
+const RDJ35_PREP_MINS=PREP_BUDGET_MINS.centuryLunch;
+function rdj35On(){return S.cfg?.rdj35!==false;}
+function rdj35Cap(mins){return rdj35On()?Math.min(mins||60,RDJ35_MINS):(mins||60);}
+function isRdj35Box(mins){return (mins||0)<=RDJ35_MINS;}
 // Assemble the session's prep. Blocks are filled round-robin in priority order
 // so a later block can't be starved by an earlier one eating the whole budget,
 // and the leg block jumps the queue on a leg day — which is the entire point of
@@ -9612,6 +9675,7 @@ function renderAvailGrid(av,inSetup){
     const eveOn=!!d.eve?.on;
     const eveCardio=!!d.eve?.cardioOnly;
     const eveMins=d.eve?.mins||60;
+    const eveMinsEff=rdj35Cap(eveMins);
     const planStart=S.cfg?.planStartDow??1;
     const isPastSetup=inSetup&&(planStart===0||dow<planStart);
     const isPast=!inSetup&&dow>0&&dow<today;
@@ -9629,7 +9693,7 @@ function renderAvailGrid(av,inSetup){
         </div>
         <div class='plan-chk${eveOn?' on':''}' data-action='toggle-avail-eve' data-dow='${dow}'>
           <div class='plan-chk-box'>${eveOn?'✓':''}</div>
-          <div><div style='font-size:12px;font-weight:700'>After Work</div><div style='font-size:11px;color:var(--mut)'>${eveOn?(eveCardio?'Cardio only':eveMins+' min · '+eveEquipName):'Off'}</div></div>
+          <div><div style='font-size:12px;font-weight:700'>After Work</div><div style='font-size:11px;color:var(--mut)'>${eveOn?(eveCardio?'Cardio only':eveMinsEff+' min · '+eveEquipName):'Off'}</div></div>
         </div>
       </div>
       ${lunchOn?`<div class='plan-eve-opts'>
@@ -9643,13 +9707,14 @@ function renderAvailGrid(av,inSetup){
         <div style='display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap'>
           ${Object.entries(EQUIPMENT_PRESETS).map(([key,preset])=>`<button class='btn btn-sm ${eveEquipment===key?'btn-p':'btn-g'}' data-action='set-eve-equipment' data-dow='${dow}' data-val='${key}' style='flex:1;min-width:120px;font-size:11px'>${preset.name}</button>`).join('')}
         </div>
-        <div style='display:flex;gap:6px'>${[45,60,75,90].map(m=>`<div class='opt${eveMins===m?' on':''}' data-action='set-avail-eve-mins' data-dow='${dow}' data-val='${m}' style='padding:8px 4px;flex:1'><div class='opt-v' style='font-size:15px'>${m}</div><div class='opt-l'>min</div></div>`).join('')}</div>
+        <div style='display:flex;gap:6px'>${[35,45,60,75,90].map(m=>`<div class='opt${eveMinsEff===m?' on':''}' data-action='set-avail-eve-mins' data-dow='${dow}' data-val='${m}' style='padding:8px 4px;flex:1'><div class='opt-v' style='font-size:15px'>${m}</div><div class='opt-l'>min</div></div>`).join('')}</div>
+        ${rdj35On()?`<div style='font-size:11px;color:var(--mut);margin-top:6px;line-height:1.5'>RDJ 35-min cap on — runs 35 min; the saved length returns when the cap is off.</div>`:''}
       </div>`:''}
     </div>`;
   };
   const wkndRow=(dow,dn)=>{
     const d=av[dow]||{};
-    const on=!!d.on;const mins=d.mins||60;const equipment=d.equipment||'ymca';
+    const on=!!d.on;const mins=d.mins||60;const minsEff=rdj35Cap(mins);const equipment=d.equipment||'ymca';
     const equipmentName=EQUIPMENT_PRESETS[equipment]?.name||'🏋️ YMCA';
     return`<div class='plan-slot-row'>
       <div class='plan-slot-day'>${dn}</div>
@@ -9664,7 +9729,8 @@ function renderAvailGrid(av,inSetup){
         <div style='display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap'>
           ${Object.entries(EQUIPMENT_PRESETS).map(([key,preset])=>`<button class='btn btn-sm ${equipment===key?'btn-p':'btn-g'}' data-action='set-weekend-equipment' data-dow='${dow}' data-val='${key}' style='flex:1;min-width:120px;font-size:11px'>${preset.name}</button>`).join('')}
         </div>
-        <div style='display:flex;gap:6px'>${[45,60,75,90].map(m=>`<div class='opt${mins===m?' on':''}' data-action='set-avail-weekend-mins' data-dow='${dow}' data-val='${m}' style='padding:8px 4px;flex:1'><div class='opt-v' style='font-size:15px'>${m}</div><div class='opt-l'>min</div></div>`).join('')}</div>
+        <div style='display:flex;gap:6px'>${[35,45,60,75,90].map(m=>`<div class='opt${minsEff===m?' on':''}' data-action='set-avail-weekend-mins' data-dow='${dow}' data-val='${m}' style='padding:8px 4px;flex:1'><div class='opt-v' style='font-size:15px'>${m}</div><div class='opt-l'>min</div></div>`).join('')}</div>
+        ${rdj35On()?`<div style='font-size:11px;color:var(--mut);margin-top:6px;line-height:1.5'>RDJ 35-min cap on — runs 35 min; the saved length returns when the cap is off.</div>`:''}
       </div>`:''}
     </div>`;
   };
@@ -9774,6 +9840,12 @@ function blockPlanHTML(){
   //   3-evening   4 slots, push 1 → chest fine  → no warning  (4 >= 4)
   //   lunch-only  6 slots, push 2 → chest 3.0   → no warning  (6 >= 6)
   //   lunch+3-eve 13 slots, push 2 → chest 5.9  → no warning
+//   RDJ on (2026-12-02): the 35-min cap thins both profiles, and the warning
+//   follows the slots, not the minutes — the threshold itself is unchanged:
+//   3-evening   2 slots, push 1 → warn        (2 < 4)
+//   lunch+3-eve 7 slots, push 2 → no warning  (7 >= 6)
+//   (5 before the century host move — moving the hundred to lunch restored
+//   the two evening sessions it had eaten; see centuryHostFor)
   const slots=weeklyLiftSlots(S.weekPlan&&S.weekPlan.availability);
   const need=2+2*emph.size;
   const tooThin=emph.size>0&&slots<need;
@@ -9841,6 +9913,20 @@ function pairedSetsPlanHTML(){
       ${on?`<div style='font-size:12px;color:var(--mut);line-height:1.6'>Never pairs the heavy 1&ndash;5 strength lift or anything explosive &mdash; those need the full rest to be worth doing &mdash; and never pairs two movements of the same muscle. Anything left without a partner stays a straight set.</div>`:''}
     </div>`;
 }
+function rdj35PlanHTML(){
+  const on=rdj35On();
+  return`<div class='sec-lbl' style='margin-top:16px'>⏱ 35-Minute Sessions — RDJ Rule</div>
+    <div class='card' style='margin-bottom:16px'>
+      <div class='plan-chk${on?' on':''}' data-action='toggle-rdj35' style='margin-bottom:${on?'10px':'0'}'>
+        <div class='plan-chk-box'>${on?'✓':''}</div>
+        <div>
+          <div style='font-size:13px;font-weight:700'>Cap evening &amp; weekend sessions at 35 minutes</div>
+          <div style='font-size:12px;color:var(--mut);margin-top:2px;line-height:1.4'>Robert Downey Jr.: 35 minutes, really efficient — too short to justify skipping. Consistency over duration.</div>
+        </div>
+      </div>
+      ${on?`<div style='font-size:12px;color:var(--mut);line-height:1.6'>While on, every evening and weekend session runs 35 minutes: abbreviated 4-minute prep, 2 lifts, no daily-max extra sets and no finisher stacked on top — those move to longer days. Lunch is already a 35–40 minute box and doesn't change. Centuries move to lunch on days you train twice — a 100-pull-up evening leaves no room for lifts in 35 minutes; an evening with no lunch is century-only that day. Turn it off to go back to 45–90 minute evenings.</div>`:''}
+    </div>`;
+}
 function jumpDurabilityPlanHTML(){
   const on=jumpDurabilityOn();
   const covered=foundationCoveredThisWeek();
@@ -9863,6 +9949,10 @@ function jumpDurabilityPlanHTML(){
 // Only ever visible when that combination exists, since otherwise there is no
 // choice to make and a toggle would just be a thing to get wrong.
 function centuryWhenPlanHTML(){
+  // RDJ decides the host (lunch wherever one exists), so this toggle would
+  // write a setting nothing reads — hide it while the cap is on; the RDJ
+  // card says where the century goes. cfg.centuryWhen itself is untouched.
+  if(rdj35On())return'';
   const av=S.weekPlan?.availability||defaultAvailability();
   const both=centuryDows(av).some(dow=>dow>=1&&dow<=5&&(av[dow]||{}).lunch!==false&&!!(av[dow]||{}).eve?.on);
   if(!both)return'';
@@ -9931,6 +10021,7 @@ function renderPlan(){
 
     ${blockPlanHTML()}
     ${pairedSetsPlanHTML()}
+    ${rdj35PlanHTML()}
     ${jumpDurabilityPlanHTML()}
     ${centuryWhenPlanHTML()}
 
@@ -10710,7 +10801,7 @@ function renderWorkout(){
   // than asked of the generator, so a swap or a preserved session is covered too.
   const wuRow=(it,i)=>`<div class='wu-row'><span class='wu-set' style='width:20px;font-size:11px'>${i+1}</span><span class='wu-val'>${it.n}</span><span style='color:var(--mut);font-size:12px'> · ${it.d}</span>${it.hold?`<button data-action='start-hold' data-secs='${it.hold}' style='margin-left:auto;font-size:11px;font-weight:600;color:var(--acc);background:var(--acc2);border:none;border-radius:6px;padding:3px 8px;cursor:pointer'>${it.hold}s</button>`:''}</div>`;
   const isLegDay=exercises.some(e=>e.muscle==='legs');
-  const prep=prepPlan({isLunch:!!S.active.isLunch,isLegDay,equip:equipForDow(S.active.equipmentKey||'ymca'),hipCaution:!!S.cfg.hipCaution,shoulderCaution:!!S.cfg.shoulderCaution});
+  const prep=prepPlan({isLunch:!!S.active.isLunch,isLegDay,equip:equipForDow(S.active.equipmentKey||'ymca'),hipCaution:!!S.cfg.hipCaution,shoulderCaution:!!S.cfg.shoulderCaution,capMins:(!S.active.isLunch&&(S.active.sessionMins||60)<=RDJ35_MINS)?RDJ35_PREP_MINS:undefined});
   const prepHTML=exIdx===0?`<div class='wu-box' style='border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.04);margin-bottom:14px'>
     <div class='wu-title' style='color:#c084fc'>🔥 Prep · ~${prep.mins} min before rep one</div>
     <div class='wu-note' style='margin-top:0;margin-bottom:8px'>${isLegDay
@@ -11152,7 +11243,7 @@ function renderReviewWorkout(){
 // re-deriving them, and let him proceed. If those predicates change, this follows.
 
 const CUSTOM_SESSION_DEFAULT_SETS=3;
-const CUSTOM_SESSION_MINS_CHOICES=[30,40,45,60,75,90];
+const CUSTOM_SESSION_MINS_CHOICES=[30,35,40,45,60,75,90];
 // Reps for a movement with no database entry to read rMin/rMax off. Deliberately
 // a middle hypertrophy range rather than anything heavy: we know nothing about an
 // unmatched name, and 3x10 is the answer least likely to be wrong badly.
@@ -13336,6 +13427,12 @@ document.addEventListener('click',e=>{
     S.cfg.pairedSets=!pairedSetsOn();
     // The lift COUNT changes with the rate, so the week has to be rebuilt, not
     // just re-rendered — this is a scheduling input, not a display preference.
+    replanCurrentWeek();save();render();return;
+  }
+  if(a==='toggle-rdj35'){
+    S.cfg.rdj35=!rdj35On();
+    // Session LENGTHS change, so the week has to be rebuilt, not just
+    // re-rendered — same reason as paired sets above.
     replanCurrentWeek();save();render();return;
   }
   // Block role edits happen on the DRAFT (S.cfg.block) whether or not a block is

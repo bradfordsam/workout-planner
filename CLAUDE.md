@@ -684,6 +684,57 @@ the harness can act on an EVENT — see `.claude/settings.json` +
     from all four of Sam's cards, in both column layouts, plus OCR noise and garbage
     input. All four new movements and the archer/side-to-side rename resolve
     correctly. The other three suites and all 7 case-study scenarios are unchanged.
+- **RDJ 35-MINUTE RULE (2026-12-02, `S.cfg.rdj35`, ON by default, Plan-screen toggle)** —
+  Robert Downey Jr., The LIVING Room podcast: sessions capped at 35 minutes, "really
+  efficient", so they are too short to justify skipping — consistency over duration.
+  Men's Health UK, 2026-12-02: "At 61, Robert Downey Jr. swears by this 35-minute
+  workout rule: 'I've never had a trainer say that'". His old pattern is the warning:
+  endless, unnecessarily grueling sessions he then compensated for by eating freely.
+  - **A time box, not a program.** Evening/weekend lengths cap at 35 in `rdj35Cap`,
+    applied where lengths are READ (genProgram slots, eveningLifts, weeklySetCapacity,
+    getEveningMins, pyramidEveMins) — never by rewriting the saved availability, so
+    turning it off restores the saved lengths. 35 is also a first-class pick in the
+    evening/weekend length buttons and in `CUSTOM_SESSION_MINS_CHOICES`.
+  - **The pricing keys off the BOX, not the toggle.** Any 35-minute evening — picked by
+    hand or capped — gets the abbreviated 4-min prep (`RDJ35_PREP_MINS`, the existing
+    centuryLunch prep, reused), no finisher stacked on top, and no daily-max extra
+    sets, because at 12 min the daily-max extra alone costs a whole second lift.
+    `eveningLifts`, `sessionPlan` and the workout screen's `prepPlan` cap all read
+    the same box, so the lift count and the rendered clock cannot disagree. A 35-min
+    evening holds 2 lifts: 4 prep + 24 lifting + 2 calf top-up + 2 transitions = 32,
+    spare 3, spine and cool-down deferred to home (they are floor work, and
+    `sessionPlan` already sheds them first). `pickEveningExercises` now reads
+    `exLimitFor` instead of the direct `EX_LIMIT` map, which fell through to FIVE
+    for any non-tier length — 35 was the live case.
+  - **Century host moves to lunch wherever a lunch exists** (`centuryHostFor`).
+    A 100-pull-up evening leaves no room for lifts in 35 minutes, while a lunch
+    century is the established pattern (0 lifts, abbreviated prep) — and the evening
+    keeps its lifting, including the heavy leg mandate that only lives there. The
+    override is COMPUTED, never stored: `cfg.centuryWhen` is untouched, the
+    centuryWhen toggle hides while RDJ is on, and turning RDJ off restores his
+    pick. An evening with no lunch is century-only that day (`eveningLifts`
+    returns 0, same rule lunch already applies). Without the host move the first
+    version ate every evening in the full schedule and legs fell 9.0 → 2.0/wk.
+  - **Measured, 10-week case-study vs `git show HEAD` baseline** (all PASS checks
+    still pass; `analysis/case-study-data.json` is the new record): lunch-only S1
+    byte-identical (18.3 sets/wk — lunch untouched); full schedule S2 43.2 → 32.8
+    sets/wk, legs 9.0 → 7.3, lifting sessions 8 → 5/wk with the other 3 days
+    century-only; missed-sessions S6 32.6 → 25.8, legs unchanged at 5.7.
+    `weeklyLiftSlots` full 8 → 7, thin 3-evening 4 → 2 — so the block thin warning
+    now fires for a 1-muscle emphasis on the thin schedule too (the threshold
+    itself is unchanged; the fitted-points table in `blockPlanHTML` records the
+    new points). Render smoke 328 → 345 assertions, all passing, including the
+    RDJ block (cap, pricing, host move, off-restores). `sw.js` v113 → v114.
+  - **Known limit — thin evening-only weeks (S3).** A 3-evening week drops to 1
+    lifting day (Friday, legs) with Mon/Wed century-only, and chest lands 0
+    sets/wk over the 10 simulated weeks: one lifting day can only train one
+    muscle group. The century protocol wins over the lifting there by design —
+    the century still happens 2×/wk — but if Sam ever drops lunch and runs
+    evenings only, this needs a second look (reduce century frequency so a
+    second evening lifts, or RDJ off that week). EMOM 20 and the Combat Test do
+    not prescribe on 35-minute evenings (their `needed` uses full evening prep)
+    and the Pyramid never prescribes (needs 75) — left as is, both are long
+    sessions by construction.
 - **Strength balance — skewing the program toward the weaker groups (2026-09-06,
   `strengthBalance` / `strengthSkewMap` / `skewOrder` / `strengthBalanceHTML`)** —
   Sam: *"based on the weight I am doing for exercises, determine which muscle
