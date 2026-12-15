@@ -1083,6 +1083,25 @@ const EX = [
   {id:'thrusters',name:'DB Thrusters',muscle:'shoulders',type:'compound',eq:['dumbbells'],rMin:10,rMax:15,rest:60,cue:'Front squat into overhead press in one fluid motion. Shoulders, legs, and cardio all in one. Keep moving between reps.',tags:['circuit','conditioning','full-body'],highSweat:true,circuit:true},
   {id:'man_makers',name:'Man Makers',muscle:'chest',type:'compound',eq:['dumbbells'],rMin:6,rMax:10,rest:60,cue:'Push-up with DBs, row each arm, jump feet in, thruster up. Full-body circuit exercise. Rest briefly between reps but keep moving.',tags:['circuit','conditioning','full-body'],highSweat:true,circuit:true},
   {id:'battle_ropes',name:'Battle Ropes (Alternating)',muscle:'core',type:'compound',eq:['bodyweight'],rMin:30,rMax:60,rest:60,isTimed:true,cue:'Alternating arm waves. Keep core tight, generate power from shoulders. High-intensity interval exercise. Count seconds.',tags:['circuit','conditioning','cardio'],highSweat:true,circuit:true},
+  // NEW 2026-12-15 — Sam's push-up board session (20-min upper-body circuit, logged
+  // retroactively for Dec 14). Placed at the EX tail so no established pick is
+  // displaced (2026-12-09 precedent). The board is Sam's own kit, so the board
+  // variants are eq:['own_gear'] like the vest: hidden at the YMCA/hotel presets.
+  // SHOULDER: no "deep stretch at the bottom" cueing (see Training constraints) —
+  // the source workout cued one for the wide position; replaced with the torso-line stop.
+  // BACK POSITION: credited to CHEST, not back. A push-up is horizontal pressing
+  // wherever the handles sit; the lats only stabilise. Logging it as back would
+  // put sets in the back MRV ledger that were never trained.
+  {id:'board_pu_wide',name:'Push-up Board: Wide (Chest)',muscle:'chest',type:'compound',eq:['own_gear'],noWeight:true,rMin:8,rMax:15,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s chest (wide) slots. Body one straight line, ribs down. Lower over 3 seconds. SHOULDER STOP: stop when the upper arms reach the torso line — chest level with the handles, not below them. The left shoulder sets the depth, not the board. Press back up without locking the elbows hard. Stop 1–3 reps before failure.'},
+  {id:'board_pu_standard',name:'Push-up Board: Standard',muscle:'chest',type:'compound',eq:['own_gear'],noWeight:true,rMin:10,rMax:20,rest:90,tags:['pushup_board'],cue:'Handles in the shoulder-width slots, wrists under the shoulders, elbows about 45° from the body. Lower under control to the torso line, press up. Slow version (finisher): 3 seconds down, 1 second up. Count reps.'},
+  {id:'board_pu_back',name:'Push-up Board: Back Position',muscle:'chest',type:'compound',eq:['own_gear'],noWeight:true,rMin:8,rMax:15,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s back-labelled slots. Same push-up rules: straight line, lower under control to the torso line, press up. HONEST LABEL: this is still a push — chest, front delts and triceps do the work; the lats and upper back only stabilise. It is credited to chest here. Real back work needs a pull (rows, pull-ups, inverted rows).'},
+  {id:'board_pu_shoulder',name:'Push-up Board: Shoulder Position',muscle:'shoulders',type:'compound',eq:['own_gear'],noWeight:true,rMin:6,rMax:12,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s shoulder slots. Walk the feet in so the hips sit high (a shallow pike) and the press angles more overhead. Lower the head toward the board between the handles under control, then press back. Not a standing press, so the lower back is unloaded. Stop short of any pinch at the front of the left shoulder.'},
+  {id:'board_pu_close',name:'Push-up Board: Close (Triceps)',muscle:'triceps',type:'isolation',eq:['own_gear'],noWeight:true,rMin:8,rMax:15,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s triceps (narrow) slots. Elbows brush the ribs on the way down and point back, not out. Hips stay level — no sag. Full lockout at the top.'},
+  {id:'board_pu_hold',name:'Push-up Board: Halfway Hold',muscle:'chest',type:'isolation',eq:['own_gear'],noWeight:true,isTimed:true,rMin:15,rMax:30,rest:60,tags:['pushup_board','isometric'],cue:'Standard handle position. Lower to halfway — elbows about 90°, chest above the handles — and hold dead still, body straight, ribs down. Count seconds held.'},
+  // Warm-up movements from the same session. Mobility/stability types, bodyweight.
+  {id:'arm_circles',name:'Arm Circles',muscle:'shoulders',type:'mobility',eq:['bodyweight'],noWeight:true,isTimed:true,rMin:20,rMax:30,rest:15,tags:['mobility','warmup'],cue:'Arms out to the sides at shoulder height. Small circles growing to large, then reverse direction halfway. Easy pace, no pain. Count seconds.'},
+  {id:'scap_pushups',name:'Scapular Push-ups',muscle:'shoulders',type:'stability',eq:['bodyweight'],noWeight:true,rMin:10,rMax:15,rest:30,tags:['scap','posture','warmup'],cue:'High plank, arms locked straight the whole time. Let the chest sink between the shoulder blades, then push the floor away to spread them apart. Only the shoulder blades move — elbows never bend. Trains the serratus that keeps the shoulder blade on the ribcage.'},
+  {id:'inchworms',name:'Inchworms',muscle:'core',type:'mobility',eq:['bodyweight'],noWeight:true,rMin:5,rMax:8,rest:30,tags:['mobility','warmup'],cue:'Stand tall, hinge and place the hands on the floor (bend the knees as much as needed). Walk the hands out to a high plank, pause, then walk the feet up toward the hands and stand. Slow and smooth. Count reps.'},
 ];
 
 // ─── MIND-MUSCLE CONNECTION ───
@@ -1164,6 +1183,15 @@ const FEELS={
   db_overhead_ext:'The same deep stretch behind the head — the tricep lengthens fully, then drives to lockout.',
   skull_crushers:'Triceps stretching as the DBs lower, all three heads firing on the press back.',
   diamond_pu:'Triceps doing the pressing with the chest as backup — the inner arms burn at lockout.',
+  board_pu_wide:'Pecs loading across the chest as you lower — stop at the torso line, then squeeze the chest to drive up.',
+  board_pu_standard:'Chest and triceps sharing the push, abs braced like a moving plank.',
+  board_pu_back:'Chest and triceps still doing the pushing; the upper back just holds the shoulder blades steady.',
+  board_pu_shoulder:'Front and side delts pressing the body up — the chest is barely involved with the hips high.',
+  board_pu_close:'Triceps doing the pressing with the elbows pinned — the back of the arm burns at lockout.',
+  board_pu_hold:'Chest and triceps shaking to hold the halfway point — no sag, no creeping up.',
+  arm_circles:'Shoulders warming and loosening — easy, no strain.',
+  scap_pushups:'Shoulder blades sliding apart and together around the ribs — arms stay straight and quiet.',
+  inchworms:'Hamstrings lengthening on the walk-out, shoulders and abs holding the plank.',
   ezbar_skull:'Tricep stretch at the bottom, a hard lockout squeeze at the top — elbows never drift.',
   tricep_dips:'Triceps loading through the bottom and powering the lockout — chest stays quiet with an upright torso.',
   // legs — squat/quad
