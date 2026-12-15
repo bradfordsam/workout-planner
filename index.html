@@ -1097,7 +1097,7 @@ const EX = [
   {id:'board_pu_back',name:'Push-up Board: Back Position',muscle:'chest',type:'compound',eq:['own_gear'],noWeight:true,rMin:8,rMax:15,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s back-labelled slots. Same push-up rules: straight line, lower under control to the torso line, press up. HONEST LABEL: this is still a push — chest, front delts and triceps do the work; the lats and upper back only stabilise. It is credited to chest here. Real back work needs a pull (rows, pull-ups, inverted rows).'},
   {id:'board_pu_shoulder',name:'Push-up Board: Shoulder Position',muscle:'shoulders',type:'compound',eq:['own_gear'],noWeight:true,rMin:6,rMax:12,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s shoulder slots. Walk the feet in so the hips sit high (a shallow pike) and the press angles more overhead. Lower the head toward the board between the handles under control, then press back. Not a standing press, so the lower back is unloaded. Stop short of any pinch at the front of the left shoulder.'},
   {id:'board_pu_close',name:'Push-up Board: Close (Triceps)',muscle:'triceps',type:'isolation',eq:['own_gear'],noWeight:true,rMin:8,rMax:15,rest:90,tags:['pushup_board'],cue:'Handles in the board\'s triceps (narrow) slots. Elbows brush the ribs on the way down and point back, not out. Hips stay level — no sag. Full lockout at the top.'},
-  {id:'board_pu_hold',name:'Push-up Board: Halfway Hold',muscle:'chest',type:'isolation',eq:['own_gear'],noWeight:true,rMin:5,rMax:10,rest:60,tags:['pushup_board','isometric'],cue:'Standard handle position. Lower to halfway — elbows about 90°, chest above the handles — and hold dead still, body straight, ribs down. Logged in REPS, not seconds. Count reps.'},
+  {id:'board_pu_hold',name:'Push-up Board: Halfway Hold',muscle:'chest',type:'isolation',eq:['own_gear'],noWeight:true,isTimed:true,rMin:15,rMax:30,rest:60,tags:['pushup_board','isometric'],cue:'Standard handle position. Lower to halfway — elbows about 90°, chest above the handles — and hold dead still, body straight, ribs down. Count seconds held.'},
   // Warm-up movements from the same session. Mobility/stability types, bodyweight.
   {id:'arm_circles',name:'Arm Circles',muscle:'shoulders',type:'mobility',eq:['bodyweight'],noWeight:true,isTimed:true,rMin:20,rMax:30,rest:15,tags:['mobility','warmup'],cue:'Arms out to the sides at shoulder height. Small circles growing to large, then reverse direction halfway. Easy pace, no pain. Count seconds.'},
   {id:'scap_pushups',name:'Scapular Push-ups',muscle:'shoulders',type:'stability',eq:['bodyweight'],noWeight:true,rMin:10,rMax:15,rest:30,tags:['scap','posture','warmup'],cue:'High plank, arms locked straight the whole time. Let the chest sink between the shoulder blades, then push the floor away to spread them apart. Only the shoulder blades move — elbows never bend. Trains the serratus that keeps the shoulder blade on the ribcage.'},
@@ -12188,8 +12188,8 @@ function renderCustomWorkoutLog(){
                  oninput='updateCustomExercise(${idx}, "sets", parseInt(this.value))'>
         </div>
         <div>
-          <div style='font-size:11px;color:var(--mut);margin-bottom:4px'>Reps</div>
-          <input type='number' class='ni' id='cust-reps-${idx}' min='1' max='100' value='${ex.reps || 10}'
+          <div id='cust-reps-lbl-${idx}' style='font-size:11px;color:var(--mut);margin-bottom:4px'>${custRepsLabel(ex.name)}</div>
+          <input type='number' class='ni' id='cust-reps-${idx}' min='1' max='600' value='${ex.reps || 10}'
                  oninput='updateCustomExercise(${idx}, "reps", parseInt(this.value))'>
         </div>
         <div>
@@ -12850,6 +12850,18 @@ function matchInfoHtml(name) {
 
 // Live handler as the user types an exercise name — keeps the muscle dropdown in
 // sync (unless they've manually overridden it) without re-rendering / losing focus.
+// Timed movements (isTimed) store seconds in the reps field, the convention every
+// timed log already uses. The past-workout form always said "Reps", so a hold
+// looked like it was being counted in reps (Sam, 2026-12-15).
+function custRepsLabel(name) {
+  const m = name ? resolveEx(name).match : null;
+  return m && m.isTimed ? 'Seconds' : 'Reps';
+}
+function setCustRepsLabel(idx, name) {
+  const el = document.getElementById('cust-reps-lbl-' + idx);
+  if (el) el.textContent = custRepsLabel(name);
+}
+
 function onCustomNameInput(idx, value) {
   if (!S.customWorkoutLog || !S.customWorkoutLog.exercises[idx]) return;
   const ex = S.customWorkoutLog.exercises[idx];
@@ -12860,6 +12872,7 @@ function onCustomNameInput(idx, value) {
   if (dEl) dEl.innerHTML = muscleDispHtml(value);
   const mEl = document.getElementById('cust-match-' + idx);
   if (mEl) mEl.innerHTML = matchInfoHtml(value);
+  setCustRepsLabel(idx, value);
   // Refresh the suggestions dropdown
   renderExSuggest(idx, value);
 }
@@ -12909,6 +12922,7 @@ function pickExSuggest(idx, name) {
   if (dEl) dEl.innerHTML = muscleDispHtml(name);
   const mEl = document.getElementById('cust-match-' + idx);
   if (mEl) mEl.innerHTML = matchInfoHtml(name);
+  setCustRepsLabel(idx, name);
   const box = document.getElementById('ex-suggest-' + idx);
   if (box) { box.classList.remove('on'); box.innerHTML = ''; }
 }
