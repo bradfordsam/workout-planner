@@ -6386,6 +6386,12 @@ const STRENGTH_TREND_MAX_GAP_DAYS=14;  // a longer gap is DETRAINING, not acute 
 // every set: back-off sets are deliberately lighter (see the back-off model), so
 // averaging a session would read a normal session as a decline.
 function movementTopE1RM(exId){
+  // Timed movements log SECONDS in the reps field, and Epley on seconds is not a
+  // strength number: a Farmers Carry held 40s instead of 60s at the same load read
+  // as a 22% "strength drop", and two shortened holds alone fired the fatigue
+  // banner with nothing else down (2026-12-15). A hold has no e1RM to trend.
+  const def=exById(exId);
+  if(def&&def.isTimed)return [];
   const out=[];
   (S.logs||[]).forEach(l=>{
     if(!l||l.isCardio)return;
