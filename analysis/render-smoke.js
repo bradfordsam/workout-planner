@@ -528,6 +528,24 @@ console.log('  auto blocks');
   ok(call('blockPlanHTML()','bp3').includes('Automate it'),'card offers automation when off');
   call('(function(o){S.cfg.block=o.b;if(o.a===undefined)delete S.cfg.blockAuto;else S.cfg.blockAuto=o.a;})('+saved+')','restore');
 })();
+// Log edit labels timed sets in seconds, the way the in-session form does
+// (2026-12-15): a 30s hold read as "30 reps" in the edit screen.
+(function(){
+  S.editLogDraft={id:'LE1',date:new Date('2026-01-06T18:00:00').toISOString(),dayName:'Edit test',duration:30,exercises:[
+    {id:'board_pu_hold',name:'Push-up Board: Halfway Hold',muscle:'chest',sets:[{weight:0,reps:30}]},
+    {id:'farmers_carry',name:'Farmers Carry',muscle:'back',sets:[{weight:45,reps:60}]},
+    {id:'squat',name:'Barbell Back Squat',muscle:'legs',sets:[{weight:225,reps:5}]}]};
+  const out=call('renderLogEdit()','renderLogEdit');
+  if(out!==null){
+    clean(out,'renderLogEdit');
+    const t=out.split("<div class='sets-hdr'").slice(1);
+    ok(t.length===3,'log edit renders three set tables');
+    ok(t.length===3&&/<div class='sh'>Sec<\/div>/.test(t[0])&&/placeholder='sec'/.test(t[0])&&/max='600'/.test(t[0]),'log edit: an unloaded hold reads Sec');
+    ok(t.length===3&&/Weight<\/div><div class='sh'>Sec<\/div>/.test(t[1])&&/placeholder='sec'/.test(t[1]),'log edit: a loaded carry reads Weight + Sec');
+    ok(t.length===3&&/Weight<\/div><div class='sh'>Reps<\/div>/.test(t[2])&&/placeholder='reps'/.test(t[2])&&/max='50'/.test(t[2]),'log edit: a lift still reads Reps');
+  }
+  S.editLogDraft=null;
+})();
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 

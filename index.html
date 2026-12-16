@@ -12386,19 +12386,24 @@ function renderLogEdit(){
   if(!log){S.view='history';render();return'';}
   const exSections=log.exercises.map((ex,ei)=>{
     const isNW=ex.noWeight||EX.find(e=>e.id===ex.id)?.noWeight;
+    // Timed movements keep SECONDS in reps (every timed log does). Label them the
+    // way the in-session form does, or a 30s hold reads as 30 reps here — the same
+    // confusion the past-workout form had (2026-12-15).
+    const isTm=!!(ex.isTimed||EX.find(e=>e.id===ex.id)?.isTimed);
+    const rLbl=isTm?'Sec':'Reps',rPh=isTm?'sec':'reps',rMax=isTm?600:50;
     const hdr=isNW
-      ?`<div class='sets-hdr' style='grid-template-columns:32px 1fr'><div class='sh'>Set</div><div class='sh'>Reps</div></div>`
-      :`<div class='sets-hdr' style='grid-template-columns:32px 1fr 1fr'><div class='sh'>Set</div><div class='sh'>Weight</div><div class='sh'>Reps</div></div>`;
+      ?`<div class='sets-hdr' style='grid-template-columns:32px 1fr'><div class='sh'>Set</div><div class='sh'>${rLbl}</div></div>`
+      :`<div class='sets-hdr' style='grid-template-columns:32px 1fr 1fr'><div class='sh'>Set</div><div class='sh'>Weight</div><div class='sh'>${rLbl}</div></div>`;
     const rows=(ex.sets||[]).map((s,si)=>{
       return isNW
         ?`<div class='set-row' style='grid-template-columns:32px 1fr;margin-bottom:6px'>
             <div class='sn'>${si+1}</div>
-            <input class='ni' type='number' id='el-r-${ei}-${si}' value='${s.reps||0}' min='0' max='50' inputmode='numeric' placeholder='reps'>
+            <input class='ni' type='number' id='el-r-${ei}-${si}' value='${s.reps||0}' min='0' max='${rMax}' inputmode='numeric' placeholder='${rPh}'>
           </div>`
         :`<div class='set-row' style='grid-template-columns:32px 1fr 1fr;margin-bottom:6px'>
             <div class='sn'>${si+1}</div>
             <input class='ni' type='number' id='el-w-${ei}-${si}' value='${s.weight||0}' min='0' step='5' inputmode='decimal' placeholder='lb'>
-            <input class='ni' type='number' id='el-r-${ei}-${si}' value='${s.reps||0}' min='0' max='50' inputmode='numeric' placeholder='reps'>
+            <input class='ni' type='number' id='el-r-${ei}-${si}' value='${s.reps||0}' min='0' max='${rMax}' inputmode='numeric' placeholder='${rPh}'>
           </div>`;
     }).join('');
     return`<div class='card' style='margin-bottom:10px'>
