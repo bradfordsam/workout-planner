@@ -10532,7 +10532,7 @@ function renderDash(){
           <span style='font-size:13px;font-weight:600'>${l.dayName}</span>
           <span style='font-size:12px;color:var(--mut);flex-shrink:0'>${fmtDate(l.date)}</span>
         </div>
-        <div style='font-size:12px;color:var(--mut);margin-top:2px'>${l.exercises.length} exercises · ${fmtDur(l.duration)} · <span style='color:var(--acc)'>tap to view/edit</span></div>
+        <div style='font-size:12px;color:var(--mut);margin-top:2px'>${l.exercises.length} exercise${l.exercises.length===1?'':'s'} · ${fmtDur(l.duration)} · <span style='color:var(--acc)'>tap to view/edit</span></div>
       </div>
       <button class='done-btn' data-action='delete-log' data-id='${l.id}' title='Delete workout' style='background:var(--bad2);color:var(--bad);flex-shrink:0'>🗑️</button>
     </div>`).join('');
@@ -12221,11 +12221,11 @@ function renderCustomWorkoutLog(){
     <div style='display:flex;gap:8px;margin-bottom:16px'>
       <div style='flex:2'>
         <div style='font-size:11px;color:var(--mut);margin-bottom:4px'>Date</div>
-        <input type='date' id='backdate-date' class='ni' value='${todayStr()}' max='${todayStr()}' style='width:100%;text-align:left;padding:10px 12px'>
+        <input type='date' id='backdate-date' class='ni' value='${S.customWorkoutLog.bdDate||todayStr()}' max='${todayStr()}' oninput='S.customWorkoutLog.bdDate=this.value' style='width:100%;text-align:left;padding:10px 12px'>
       </div>
       <div style='flex:1'>
         <div style='font-size:11px;color:var(--mut);margin-bottom:4px'>Time</div>
-        <input type='time' id='backdate-time' class='ni' value='17:00' style='width:100%;text-align:left;padding:10px 12px'>
+        <input type='time' id='backdate-time' class='ni' value='${S.customWorkoutLog.bdTime||'17:00'}' oninput='S.customWorkoutLog.bdTime=this.value' style='width:100%;text-align:left;padding:10px 12px'>
       </div>
     </div>` : ''}
 
@@ -12554,7 +12554,7 @@ function renderDeletedSection(){
     <div style='display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)'>
       <div style='flex:1;min-width:0'>
         <div style='font-size:13px;font-weight:600'>${d.log.dayName}</div>
-        <div style='font-size:11px;color:var(--mut)'>${fmtDate(d.log.date)} · ${d.log.exercises.length} exercises</div>
+        <div style='font-size:11px;color:var(--mut)'>${fmtDate(d.log.date)} · ${d.log.exercises.length} exercise${d.log.exercises.length===1?'':'s'}</div>
       </div>
       <button class='btn btn-s btn-sm' data-action='restore-log' data-id='${d.log.id}' style='width:auto;padding:7px 12px'>↩ Restore</button>
     </div>`).join('');
@@ -12586,7 +12586,7 @@ function renderHistory(){
     const badge=l.isLunch?`<span class='badge badge-lunch' style='margin-left:6px'>Lunch</span>`:'';
     return`<div class='log-item' data-action='toggle-log' data-id='${l.id}'>
       <div class='log-hdr'><div class='log-date'>${l.dayName}${badge}</div><div style='color:var(--mut);font-size:18px'>${open?'▲':'▼'}</div></div>
-      <div class='log-meta'>${fmtDate(l.date)} · ${fmtDur(l.duration)}${l.cals?` · ${l.cals} cal`:` · ${l.exercises.length} exercises`}</div>
+      <div class='log-meta'>${fmtDate(l.date)} · ${fmtDur(l.duration)}${l.cals?` · ${l.cals} cal`:` · ${l.exercises.length} exercise${l.exercises.length===1?'':'s'}`}</div>
       <div class='log-body${open?' open':''}' id='${id}'>
         ${exSummary}
         <div style='display:flex;gap:8px;margin-top:10px'>
@@ -12952,6 +12952,8 @@ function hideExSuggest(idx) {
 // the keyboard still open) — previously that wiped unsaved weights/reps.
 function harvestCustomInputs() {
   if (!S.customWorkoutLog || !S.customWorkoutLog.exercises) return;
+  const bd = document.getElementById('backdate-date'); if (bd && bd.value) S.customWorkoutLog.bdDate = bd.value;
+  const bt = document.getElementById('backdate-time'); if (bt && bt.value) S.customWorkoutLog.bdTime = bt.value;
   S.customWorkoutLog.exercises.forEach((ex, idx) => {
     const g = id => document.getElementById(id);
     const n = g('cust-name-' + idx);   if (n && n.value !== '') ex.name = n.value;
@@ -13085,7 +13087,7 @@ function adaptWeekForCustomWorkout(customLog, customDow) {
     customWorkout: true,
     customLog: customLog,
     name: 'Custom Workout',
-    desc: `${customLog.exercises.length} exercises logged`
+    desc: `${customLog.exercises.length} exercise${customLog.exercises.length===1?'':'s'} logged`
   };
 
   // Apply all custom workouts back to the regenerated program
@@ -13151,7 +13153,7 @@ function planCustomWorkout(customLog, customDow) {
     plannedCustomWorkout: true,
     plannedCustomLog: customLog,
     name: 'Planned Custom Workout',
-    desc: `${customLog.exercises.length} exercises planned`
+    desc: `${customLog.exercises.length} exercise${customLog.exercises.length===1?'':'s'} planned`
   };
 
   // Update recent workouts to include ALL custom/planned workout muscles for better adaptation
