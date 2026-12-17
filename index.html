@@ -293,12 +293,7 @@ body{
    edge on neither side. Buttons, labels and headings are excluded: a tap
    target that runs off-screen is a worse button, and a label that drifts
    away from what it labels reads as a bug rather than a decision. */
-.view.rag>*:not(.masthead,.wk-grid,.btn,.sec-lbl,.hdg,.sub,.s-back,.empty,.nav):nth-child(4n+2){margin-left:14px}
-.view.rag>*:not(.masthead,.wk-grid,.btn,.sec-lbl,.hdg,.sub,.s-back,.empty,.nav):nth-child(4n+3){
-  margin-right:calc(var(--bleed) * -1);
-  border-top-right-radius:0;border-bottom-right-radius:0;border-right-color:transparent;
-}
-.view.rag>*:not(.masthead,.wk-grid,.btn,.sec-lbl,.hdg,.sub,.s-back,.empty,.nav):nth-child(4n){margin-left:28px}
+/* OR-3 retired (Sam, Dec 17 2026): blocks no longer step in or bleed off the right edge. */
 
 /* ── OR-4 · broken corners ───────────────────────────────────────────
    Two radii, never balanced, alternating direction down the page. This is
@@ -340,8 +335,7 @@ body{
    normal gap, then a pair pushed almost together. Labels and headings keep
    their own spacing so they never float away from what they introduce. */
 .view.rag>*:not(.sec-lbl,.hdg,.masthead,.sub,.nav){margin-bottom:var(--void-md)}
-.view.rag>*:not(.sec-lbl,.hdg,.masthead,.sub,.nav):nth-child(5n+1){margin-bottom:var(--void-xl)}
-.view.rag>*:not(.sec-lbl,.hdg,.masthead,.sub,.nav):nth-child(5n+3){margin-bottom:var(--void-sm)}
+/* OR-7 reduced to a uniform gap (Sam, Dec 17 2026). */
 
 /* ── OR-8 · off-axis hero ────────────────────────────────────────────
    The today card reserves a whole column down its left and puts nothing in
@@ -478,8 +472,6 @@ body{
   .mh-title{font-size:34px;letter-spacing:-1.4px}
   .mh-l2{margin-left:28px}
   .view.rag>.hdg{font-size:27px;margin-right:34px}
-  .view.rag>*:not(.masthead,.wk-grid,.btn,.sec-lbl,.hdg,.sub,.s-back,.empty,.nav):nth-child(4n+2){margin-left:8px}
-  .view.rag>*:not(.masthead,.wk-grid,.btn,.sec-lbl,.hdg,.sub,.s-back,.empty,.nav):nth-child(4n){margin-left:16px}
   .today:not(.wk-day){padding-left:26px}
   .today:not(.wk-day)::before{left:11px}
   .today:not(.wk-day) .t-lbl{margin-left:-26px;padding-left:26px}
@@ -7068,12 +7060,26 @@ function getCompletedDows(){
 // this week, if any. A completed day should display what was REALLY trained —
 // the planned template can differ (e.g. the week was regenerated after the
 // session was logged), so completed cards/rows read from the log, not the plan.
-function getLoggedSessionForDow(dow){
-  if(!S.program)return null;
+function getLoggedSessionsForDow(dow){
+  if(!S.program)return [];
   const thisMon=thisMonday();
   const dateFor=(dw)=>dw===0?addDays(thisMon,6):dw===6?addDays(thisMon,5):addDays(thisMon,dw-1);
   const target=dateFor(dow);
-  return (S.logs||[]).find(l=>!l.isCardio&&logDay(l.date)===target)||null;
+  return (S.logs||[]).filter(l=>!l.isCardio&&logDay(l.date)===target)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+function getLoggedSessionForDow(dow){
+  return getLoggedSessionsForDow(dow)[0]||null;
+}
+// Several workouts on one day: each gets its own labelled block.
+function loggedSessionsRows(logs){
+  if(!logs||!logs.length)return '';
+  if(logs.length===1)return loggedExRows(logs[0]);
+  return logs.map(l=>`<div style='font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin:8px 0 2px'>${l.dayName||'Workout'}</div>${loggedExRows(l)}`).join('');
+}
+function loggedSessionsDesc(logs){
+  const n=logs.reduce((a,l)=>a+(l.exercises||[]).length,0);
+  return `Completed · ${n} exercise${n!==1?'s':''} logged${logs.length>1?` across ${logs.length} workouts`:''}`;
 }
 
 // Read-only exercise rows for a logged session (name + muscle dot + what was
@@ -10337,7 +10343,8 @@ function renderDash(){
     // Loaded BEFORE the rest-day check — a full regeneration can mark this
     // dow as rest even though it was actually trained; the log is unaffected
     // by that and remains the source of truth for whether/what was done.
-    const loggedSess=isCompleted?getLoggedSessionForDow(displayDow):null;
+    const loggedSesss=isCompleted?getLoggedSessionsForDow(displayDow):[];
+    const loggedSess=loggedSesss[0]||null;
 
     if((!d||d.rest)&&!loggedSess){
       // A century-only lunch has no lifting session by design, so it arrives
@@ -10384,9 +10391,9 @@ function renderDash(){
     };
     // A completed day shows what was actually logged, not the (possibly since-
     // regenerated) planned template.
-    const dispName=loggedSess?loggedSess.dayName:dd.name;
-    const dispDesc=loggedSess?`Completed · ${loggedSess.exercises.length} exercise${loggedSess.exercises.length!==1?'s':''} logged`:dd.desc;
-    const exList=loggedSess?loggedExRows(loggedSess):dd.exercises.slice(0,3).map(exRow).join('');
+    const dispName=loggedSess?loggedSesss.map(l=>l.dayName).join(' + '):dd.name;
+    const dispDesc=loggedSess?loggedSessionsDesc(loggedSesss):dd.desc;
+    const exList=loggedSess?loggedSessionsRows(loggedSesss):dd.exercises.slice(0,3).map(exRow).join('');
     const makeupNote=isActualToday&&missed.length>0?`<div style='font-size:12px;color:var(--bad);margin-bottom:10px'>⚡ +${missed.length} make-up exercise${missed.length>1?'s':''} added (${missed.map(m=>DOW[m]).join(', ')} missed)</div>`:'';
     const completedBanner=isCompleted?`<div style='display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:10px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);border-radius:10px'><span style='font-size:16px'>✅</span><span style='font-size:13px;font-weight:700;color:var(--ok)'>Completed${isActualToday?' today':''} — nice work!</span></div>`:'';
     const lunchBadge=dd?.isLunch?`<span class='badge badge-lunch' style='margin-left:8px'>YMCA · 35–40 min</span>`:`<span class='badge badge-eve' style='margin-left:8px'>${dd?.sessionMins||60} min</span>`;
@@ -12291,7 +12298,8 @@ function renderProgram(){
     // Loaded BEFORE the rest/skip check — a full regeneration can mark this
     // dow as rest even though it was actually trained; the log is unaffected
     // by that and remains the source of truth for whether/what was done.
-    const loggedSess=isCompleted?getLoggedSessionForDow(d.dow):null;
+    const loggedSesss=isCompleted?getLoggedSessionsForDow(d.dow):[];
+    const loggedSess=loggedSesss[0]||null;
     const isSkipped=!d.rest&&!isCompleted&&isDaySkipped(d.dow);
     const isMissed=!d.rest&&!isSkipped&&!isCompleted&&missed.includes(d.dow);
     if((d.rest||isSkipped)&&!loggedSess){
@@ -12328,7 +12336,7 @@ function renderProgram(){
     const missedTag=isMissed?`<span style='font-size:11px;color:var(--bad);font-weight:700;margin-left:6px'>⚠️ missed</span>`:'';
     const completedTag=isCompleted?`<span style='font-size:11px;color:var(--ok);font-weight:700;margin-left:6px'>✓ completed</span>`:'';
     // Completed days display the actual logged session, not the planned template.
-    const exList=loggedSess?loggedExRows(loggedSess):(dd?.exercises||[]).map(exRow).join('');
+    const exList=loggedSess?loggedSessionsRows(loggedSesss):(dd?.exercises||[]).map(exRow).join('');
     let eveBlock='';
     if(dd?.eveningSession){
       const eveList=dd.eveningSession.exercises.map(exRow).join('');
@@ -12346,7 +12354,7 @@ function renderProgram(){
     }
     return`<div class='pg-day${isToday?' today-day':''}${isMissed?' pg-missed':''}${isCompleted?' pg-done':''}'>
       <div class='pg-dh'>
-        <div><div class='pg-dn' style='display:flex;align-items:center;gap:4px;flex-wrap:wrap'>${loggedSess?loggedSess.dayName:(dd?.name||DOW[d.dow])}${completedTag}${missedTag} ${badge}</div><div class='pg-dd'>${DOW[d.dow]}</div></div>
+        <div><div class='pg-dn' style='display:flex;align-items:center;gap:4px;flex-wrap:wrap'>${loggedSess?loggedSesss.map(l=>l.dayName).join(' + '):(dd?.name||DOW[d.dow])}${completedTag}${missedTag} ${badge}</div><div class='pg-dd'>${DOW[d.dow]}</div></div>
         ${isToday?`<span style='font-size:11px;font-weight:700;color:var(--acc);background:var(--acc2);padding:3px 8px;border-radius:20px'>TODAY</span>`:''}
       </div>
       <div>${exList}</div>

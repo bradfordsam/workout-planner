@@ -546,6 +546,18 @@ console.log('  auto blocks');
   }
   S.editLogDraft=null;
 })();
+// Two workouts on the same day both show in the week view (2026-12-17).
+(function(){
+  const before=S.logs;
+  const mk=(id,h,name,ex)=>({id,date:new Date('2026-01-05T'+h+':00:00').toISOString(),dayName:name,duration:30,exercises:[{id:ex,name:ex==='squat'?'Barbell Back Squat':'Incline DB Press',muscle:'legs',sets:[{weight:100,reps:5}]}]});
+  S.logs=(before||[]).concat([mk('SD1','07','SameDayAM','squat'),mk('SD2','18','SameDayPM','incline_db')]);
+  const out=call('renderProgram()','renderProgram same-day');
+  if(out!==null){
+    ok(/SameDayAM/.test(out)&&/SameDayPM/.test(out),'program week: both same-day workouts show');
+    ok(/Incline DB Press/.test(out)&&/Barbell Back Squat/.test(out),'program week: both same-day exercise lists show');
+  }
+  S.logs=before;
+})();
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 
