@@ -754,6 +754,10 @@ const EX = [
   // NEW 2026-12-09 (Instagram saved: @yoodunks vertical-jump session May 18) — walking lunge.
   // Placed after reverse_lunge; the pool had no walking lunge.
   {id:'walking_lunge',name:'Walking Lunge (DB)',muscle:'legs',type:'compound',eq:['dumbbells','bodyweight'],rMin:10,rMax:12,rest:120,cue:'Dumbbells at your sides, step forward into a deep lunge — front shin vertical, rear knee dropping toward the floor — then drive through the front heel and step straight through into the next lunge on the other side. Keep walking: no resetting between steps, torso tall, no wobbling side to side. Count per leg.',tags:['quad','unilateral']},
+  // HENRY BODYWEIGHT (2026-12-18): the Lower session's 100 forward lunges. Same tags as reverse_lunge (no
+  // LEG_EMPHASIS_TAGS entry), so legAutoOK keeps it out of auto-generated leg slots — it is here for the
+  // protocol, the swap list and Build My Own Workout. Bodyweight only, count per leg.
+  {id:'forward_lunge',name:'Forward Lunge',muscle:'legs',type:'compound',eq:['bodyweight'],noWeight:true,rMin:10,rMax:20,rest:90,cue:'Step FORWARD, front shin close to vertical, rear knee drops toward the floor, then push back through the front heel to the start. This is the hip-flexion-heavier direction compared with the reverse lunge. On the left side, stop the descent the moment you feel a pinch at the front of the hip and shorten the step or the depth; if it keeps pinching, swap the forward lunges for reverse lunges for the day. Count per leg.',tags:['quad','unilateral']},
   {id:'sumo_squat',name:'Sumo Squat',muscle:'legs',type:'compound',eq:['dumbbells','bodyweight'],rMin:8,rMax:12,rest:150,cue:'Wide stance, toes turned out ~30°. Hold a dumbbell vertically at arm\'s length between your legs (or goblet-style at the chest). Sit straight down and back, keeping the torso tall — the wide stance keeps the shins closer to vertical than a standard squat, reducing knee shear stress while emphasizing the glutes and adductors. Drive through the whole foot to stand.',tags:['quad','squat','glute']},
   {id:'cossack_squat',name:'Cossack Squat',muscle:'legs',type:'compound',eq:['bodyweight','dumbbells'],rMin:6,rMax:10,rest:150,hipRisk:true,cue:'Very wide stance, toes turned slightly out. Shift your weight over one leg and sit deep into that hip — heel down if you can, torso upright — while the opposite leg stays straight, foot flat or up on its heel. Push back to center through the working heel. Builds hip mobility, adductor strength, and single-leg quad/glute strength together. Hold a single DB at the chest to load it once bodyweight is easy. Count per side.',tags:['quad','adductor','unilateral','mobility']},
   // ATG (knees-over-toes style) deep-range work: constant-tension deep positions
@@ -1001,6 +1005,9 @@ const EX = [
 
   // Athletic/Performance focused exercises
   {id:'burpees',name:'Burpees',muscle:'core',type:'compound',eq:['bodyweight'],noWeight:true,rMin:8,rMax:15,rest:120,cue:'Drop to push-up, jump feet back in, explosive jump up with hands overhead. Full-body power endurance. Focus on smooth transitions and explosive jump.',tags:['plyometric','conditioning'],highSweat:true},
+  // HENRY BODYWEIGHT (2026-12-18): the no-jump burpee. Under hipCaution `burpees` (plyometric, no lowImpact)
+  // is banned, and the Death by Burpees ladder runs on this instead so the session still happens.
+  {id:'step_back_burpee',name:'Step-Back Burpees (no jump)',muscle:'core',type:'compound',eq:['bodyweight'],noWeight:true,rMin:8,rMax:15,rest:120,cue:'Hands to the floor, step the feet back one at a time to a straight plank, step them back in one at a time, and stand all the way up. No jump back and no jump at the top: this is the hip-caution burpee, keeping the conditioning and dropping the landings. The plank is a plank, not a push-up.',tags:['conditioning'],highSweat:true},
   {id:'db_press_up',name:'Dumbbell Press-up',muscle:'chest',type:'compound',eq:['dumbbells'],noWeight:true,rMin:8,rMax:15,rest:60,cue:'Hex dumbbells under the shoulders, gripped like handles, wrists straight and stacked. Body in one line from heels to head, ribs down, glutes tight. Lower until the chest is between the bells (the handles let you go deeper than the floor), then press up. The core job is never letting the hips sag or pike.',tags:['core']},
   {id:'kick_through',name:'Kick-through Switches',muscle:'core',type:'compound',eq:['bodyweight'],noWeight:true,rMin:8,rMax:16,rest:60,cue:'Start in a bear position, knees an inch off the floor. Lift the right hand and thread the left leg through under the body, kicking it out long as you rotate onto the right foot, then come back to bear and switch sides. Reps count both sides. Rotate through the trunk and plant the hand under the shoulder. Keep it smooth, not fast, and shorten the kick if the left hip pinches.'},
   {id:'elevated_plank_hold',name:'Elevated Plank Hold',muscle:'core',type:'isolation',eq:['dumbbells','bodyweight'],noWeight:true,isTimed:true,rMin:30,rMax:60,rest:45,cue:'Forearm plank with the feet up on a bench or step, or a straight-arm plank with the hands on the dumbbell handles. One straight line, ribs down, glutes squeezed. Lifting the feet puts more load on the front of the trunk. End the hold when the low back starts to sag.',tags:['isometric']},
@@ -1027,6 +1034,10 @@ const EX = [
   // and a bodyweight movement must not be able to satisfy that guarantee.
   {id:'pistol_squat',name:'Pistol Squat',muscle:'legs',type:'compound',eq:['bodyweight'],noWeight:true,rMin:3,rMax:6,rest:180,cue:'Single-leg squat to full depth, free leg extended forward. Lower SLOWLY — a 3–4 count descent is the whole exercise; dropping into the hole wastes it. Free hand out for balance, heel stays down. Regressions all count: hold a rack upright, sit back to a bench and stand up off one leg, or drop to a box and lower the box height as you get stronger. Count per leg, and match the reps on the weaker side.',tags:['unilateral','advanced','squat','eccentric']},
   {id:'handstand_pushup',name:'Handstand Push-up',muscle:'shoulders',type:'compound',eq:['bodyweight'],noWeight:true,rMin:3,rMax:8,rest:180,cue:'Inverted push-up against wall. Lower head to floor, press back up. Builds shoulder and core strength. Progress from pike push-ups. Advanced bodyweight movement. Count reps.',tags:['inverted','advanced']},
+  // HENRY BODYWEIGHT (2026-12-18): placed AFTER handstand_pushup so neither moves an established pick. Pike
+  // is the Upper session's default top rung; handstand is opt-in there and never auto-prescribed by it.
+  {id:'pike_pushup',name:'Pike Push-ups',muscle:'shoulders',type:'compound',eq:['bodyweight'],noWeight:true,rMin:5,rMax:12,rest:120,cue:'Hips high, hands a little wider than the shoulders, body an inverted V. Lower the top of the head toward a point just in front of the hands, then press back up. SHOULDER STOP: stop when the head is level with the hands, or put the hands on two low blocks so the floor is the stop. The left shoulder objects to the deep bottom. Ribs down and no arching to finish the rep. Feet on a box is the progression, not a deeper bottom.',tags:['inverted']},
+  {id:'hands_elevated_pushup',name:'Hands-Elevated Push-ups',muscle:'chest',type:'compound',eq:['bodyweight'],noWeight:true,rMin:12,rMax:25,rest:90,cue:'Hands on a bench, box or the edge of a sturdy table, body one straight line. Chest to the edge at about fist height, then press back to lockout. The elevation keeps the bottom position off the left shoulder\'s end range. The higher the hands, the easier it is: in the Henry drop set it is the last, high-rep stage.',tags:[]},
   {id:'l_sits',name:'L-Sit',muscle:'core',type:'isolation',eq:['bodyweight'],rMin:10,rMax:30,rest:120,isTimed:true,cue:'Sit with legs extended, hands flat, lift entire body off ground. Hold position with straight legs parallel to floor. Incredible core and shoulder strength builder. Count seconds.',tags:['isometric','advanced']},
   // Posture corrector: the anti-desk-hunch hold. Chest opens and shoulders
   // extend BACKWARD — the opposite direction of the whole workday — while the
@@ -2119,6 +2130,10 @@ let S={
   // COMPLETED events, so the tracker is one number, matching how the session is
   // actually run. Same stamped-draft sync as century/pyramid/cindy.
   combatTest:null,combatTestOpen:false,
+  // Today's in-progress Henry bodyweight session, {date,session,scores,hspu,...}
+  // — the score inputs live here as he types them so a re-render can't lose
+  // them. Same stamped-draft sync as the other benchmarks.
+  henry:null,henryOpen:false,
   century:null,
   // Today's in-progress Pyramid ladder, {date,rung,...} — see PYRAMID_LADDER.
   // Synced by the same stamped-draft merge as `century`.
@@ -2167,7 +2182,7 @@ function stampSingletons(){
 function save(){
   S.updatedAt=new Date().toISOString();
   stampSingletons();
-  try{localStorage.setItem('wp3',JSON.stringify({cfg:S.cfg,program:S.program,logs:S.logs.slice(-LOG_KEEP),active:S.active,weekPlan:S.weekPlan,lastWeights:S.lastWeights,sleepLog:S.sleepLog||{},pushupLog:S.pushupLog||{},noBarLog:S.noBarLog||{},dmShoulderLog:S.dmShoulderLog||{},ptLog:S.ptLog||{},eveningMins:S.eveningMins,eveningLocation:S.eveningLocation,customExercises:S.customExercises,customTemplates:S.customTemplates||[],deletedSessions:(S.deletedSessions||[]).slice(-20),century:S.century||null,pyramid:S.pyramid||null,cindy:S.cindy||null,emom:S.emom||null,combatTest:S.combatTest||null,updatedAt:S.updatedAt,fieldUpdated:S.fieldUpdated}));}catch(e){}
+  try{localStorage.setItem('wp3',JSON.stringify({cfg:S.cfg,program:S.program,logs:S.logs.slice(-LOG_KEEP),active:S.active,weekPlan:S.weekPlan,lastWeights:S.lastWeights,sleepLog:S.sleepLog||{},pushupLog:S.pushupLog||{},noBarLog:S.noBarLog||{},dmShoulderLog:S.dmShoulderLog||{},ptLog:S.ptLog||{},eveningMins:S.eveningMins,eveningLocation:S.eveningLocation,customExercises:S.customExercises,customTemplates:S.customTemplates||[],deletedSessions:(S.deletedSessions||[]).slice(-20),century:S.century||null,pyramid:S.pyramid||null,cindy:S.cindy||null,emom:S.emom||null,combatTest:S.combatTest||null,henry:S.henry||null,updatedAt:S.updatedAt,fieldUpdated:S.fieldUpdated}));}catch(e){}
   cloudDirty=true;// cleared only when a cloud write CONFIRMS (see saveToCloud)
   saveToCloud();
 }
@@ -2175,7 +2190,7 @@ function load(){
   try{
     const d=JSON.parse(localStorage.getItem('wp3')||'{}');
     if(d.cfg){
-      Object.assign(S,{cfg:d.cfg,program:d.program,logs:d.logs||[],active:d.active,weekPlan:d.weekPlan||null,lastWeights:d.lastWeights||{},sleepLog:d.sleepLog||{},pushupLog:d.pushupLog||{},noBarLog:d.noBarLog||{},dmShoulderLog:d.dmShoulderLog||{},ptLog:d.ptLog||{},viewDay:null,eveningMins:d.eveningMins||null,eveningLocation:d.eveningLocation||null,customExercises:d.customExercises||[],customTemplates:d.customTemplates||[],deletedSessions:d.deletedSessions||[],century:d.century||null,pyramid:d.pyramid||null,cindy:d.cindy||null,emom:d.emom||null,combatTest:d.combatTest||null,updatedAt:d.updatedAt||new Date().toISOString(),fieldUpdated:d.fieldUpdated||{}});
+      Object.assign(S,{cfg:d.cfg,program:d.program,logs:d.logs||[],active:d.active,weekPlan:d.weekPlan||null,lastWeights:d.lastWeights||{},sleepLog:d.sleepLog||{},pushupLog:d.pushupLog||{},noBarLog:d.noBarLog||{},dmShoulderLog:d.dmShoulderLog||{},ptLog:d.ptLog||{},viewDay:null,eveningMins:d.eveningMins||null,eveningLocation:d.eveningLocation||null,customExercises:d.customExercises||[],customTemplates:d.customTemplates||[],deletedSessions:d.deletedSessions||[],century:d.century||null,pyramid:d.pyramid||null,cindy:d.cindy||null,emom:d.emom||null,combatTest:d.combatTest||null,henry:d.henry||null,updatedAt:d.updatedAt||new Date().toISOString(),fieldUpdated:d.fieldUpdated||{}});
       // Paired sets shipped 2026-08-30; a cfg stored before that has no key at
       // all, and `pairedSetsOn` tests === true, so the migration is only about
       // making the Plan-screen checkbox render in a known state.
@@ -3919,6 +3934,245 @@ function combatTestPrescription(){
 function combatTestMrvSets(ex,full){
   if(ex&&ex.mrvSets!=null)return ex.mrvSets;
   return pyramidMrvSets(full||exFull(ex),pyramidRepsOf(ex));
+}
+
+// ─────────────────────────────────────────────
+// HENRY BODYWEIGHT (benchmark family, 2026-12-18)
+// ─────────────────────────────────────────────
+// Sam, Dec 18 2026: "Apply this to workout planner logic" — the Thierry Henry
+// bodyweight material (muse-inbox #33). Sources, checked against the primary
+// pages that day:
+//   Men's Health UK, "Thierry Henry's Bodyweight Workouts":
+//   https://www.menshealth.com/uk/building-muscle/a74729966/thierry-henry-bodyweight-training/
+//   — there is no fixed published Henry routine (he self-programmed a 40-minute
+//   phone + yoga-mat follow-along on the cover-shoot morning). The THREE-DAY PLAN
+//   below is the article's own construction "using Henry's mindset".
+//   50/10 core: https://read.menshealth.co.uk/2026/12/18/5e23f2363a30a21e676aa8ae015ed8ce9b38af37/content.html
+//   12-to-1 finisher: https://www.instagram.com/reel/DX3v1wKtI6G/ ("12 pushups 12 seconds holding")
+//   10 kg vest: Henry's own Instagram caption for a separate 1-hour session.
+//
+// Filed as a BENCHMARK on the Cindy / EMOM / Combat Test pattern, not a lifting
+// session: fixed named sessions, a score, a spacing rule, and a card that only
+// prescribes itself when the evening can honestly hold it. NEVER SCHEDULED BY
+// THE GENERATOR — dayTemplate knows nothing about it. Its value here is the
+// no-gym / travel / bodyweight-only evening and a repeatable score, not weekly
+// novelty (consistency over optimization).
+//
+// SELF-SCALING: the prescription never moves; the score does (AMRAP rounds,
+// leg total, death-by minute, EMOM sets, ladder rung).
+//
+// ONE-DIRECTIONAL DEFERENCE: this family calls every other benchmark's
+// prescription and none of them call it, so it can never take a night from
+// them — on SCARCITY, the argument PYRAMID_EXCLUDED_GYMS and the Combat Test
+// already use: a bodyweight session runs anywhere, the others don't.
+const HENRY_PART_A_MINS=20;
+// Death-by ladders are open-ended by design ("stop when the reps no longer fit
+// in the minute"). Uncapped, the session length is unbounded and unloggable, so
+// the ladder STOPS at this minute even if he could go on: minute 15 is 120
+// burpees cumulative (or 240 split-squat-jump reps at +2/min), well past where
+// the minute stops fitting for most people, so the cap rarely binds and still
+// bounds the clock. Reaching it is logged as "15 complete".
+const HENRY_DEATHBY_CAP_MIN=15;
+// The 12-to-1 ladder: 78 push-ups + 78 s of high plank + 23 changeovers.
+// ~2 s/rep + 78 s + ~5 s per changeover ≈ 5 min; priced at 6.
+const HENRY_LADDER_MINS=6;
+// Part A to Part B: catch the breath, set up. Not TRANSITION_BUFFER_SECS — no
+// room or kit changes on a yoga mat.
+const HENRY_TRANSITION_MINS=2;
+// Once a week, rotating, so each of the three scores is retested every three
+// weeks — between EMOM's 14 days and Cindy's 28 for the comparable score, and
+// the three sessions load different tissue (pressing / legs / full body), so a
+// week between Henry sessions is the article's "rest day between" with margin.
+const HENRY_EVERY_DAYS=7;
+// The YMCA is the only place the heavy 1-5 barbell mandate can happen; spending
+// that evening on bodyweight work trades the scarce resource for the abundant
+// one (the PYRAMID_EXCLUDED_GYMS argument). The hotel is NOT excluded — a travel
+// day is exactly what this family is for.
+const HENRY_EXCLUDED_GYMS=['ymca'];
+const HENRY_ROTATION=['upper','lower','full'];
+// 50/10 core at the article's scaled dose: 5-10 rounds of 50 s hold / 10 s off.
+const HENRY_CORE_ROUNDS_MAX=10;
+// Push-up depth language, shared by every push-up line in the family so the
+// shoulder stop can't drift between them.
+const HENRY_PUSHUP_STOP='Chest to about fist height, not flat to the floor (the left shoulder\'s end range).';
+const HENRY_SESSIONS={
+  upper:{label:'Upper',icon:'&#128170;',
+    a:{n:'20-min Pressing AMRAP (mechanical drop set)',
+       d:`Straight through, rest as needed, repeat: <strong>3–5 pike push-ups</strong> → <strong>10 push-ups</strong> → <strong>15 hands-elevated push-ups</strong>. Score = rounds + extra reps. ${HENRY_PUSHUP_STOP}`},
+    b:{n:'Death by Burpees',
+       d:`1 burpee in minute 1, +1 each minute. Stop when the minute's reps no longer fit in 60 s, when form breaks, or at minute ${HENRY_DEATHBY_CAP_MIN}. Score = last completed minute + partial reps.`},
+  },
+  lower:{label:'Lower',icon:'&#129461;',
+    a:{n:'20-min Leg AMRAP',
+       d:'In order: <strong>100 reverse lunges</strong>, <strong>100 forward lunges</strong> (lunges alternate; 100 = 50 per leg), <strong>100 bodyweight squats</strong>. Break into sets as needed; finish all 300 early and start again. Score = total reps.'},
+    b:{n:'Death by Split Squat Jumps',
+       d:`2 reps in minute 1, +2 each minute, alternating the lead leg. Stop when the reps no longer fit, when the landings lose control, or at minute ${HENRY_DEATHBY_CAP_MIN}. Score = last completed minute + partial reps.`},
+  },
+  full:{label:'Full Body',icon:'&#9201;',
+    a:{n:'20-min Alternating EMOM',
+       d:`Odd minutes 15–20 bodyweight squats, even minutes 10–15 push-ups, 10 sets each. If the reps stop fitting inside the minute with recovery to spare, drop reps rather than borrowing the next minute. ${HENRY_PUSHUP_STOP}`},
+    b:{n:'12-to-1 finisher (optional)',
+       d:`12 push-ups then a 12 s high-plank hold, 11 and 11 s, down to 1 and 1 s — 78 push-ups and 78 s of plank, no knees down. ${HENRY_PUSHUP_STOP}`},
+  },
+};
+function henrySessionMins(session){
+  if(session==='full')return HENRY_PART_A_MINS+HENRY_TRANSITION_MINS+HENRY_LADDER_MINS;
+  return HENRY_PART_A_MINS+HENRY_TRANSITION_MINS+HENRY_DEATHBY_CAP_MIN;
+}
+function henryLogs(){return (S.logs||[]).filter(l=>l&&l.henry);}
+function henryNextSession(){
+  const l=henryLogs();
+  if(!l.length)return'upper';
+  const i=HENRY_ROTATION.indexOf(l[l.length-1].henrySession);
+  return HENRY_ROTATION[(i+1)%HENRY_ROTATION.length];
+}
+function henryDraft(){
+  if(!S.henry||S.henry.date!==todayStr())return{date:todayStr(),session:henryNextSession(),scores:{},hspu:false,startedAt:null,touchedAt:null};
+  return S.henry;
+}
+function henryDoneToday(){return henryLogs().find(l=>logDay(l.date)===todayStr())||null;}
+function henryDaysSince(){
+  const l=henryLogs();
+  return l.length?daysBetween(logDay(l[l.length-1].date),todayStr()):Infinity;
+}
+function henryDue(){return henryDaysSince()>=HENRY_EVERY_DAYS;}
+// Which variant each part runs, from the engine's OWN predicates (plyoHidden,
+// userAvoids) so a change to hip caution or the avoid list follows here with no
+// second edit. Split squat jumps (`lunge_hops`) and `burpees` are true impact
+// plyos with no lowImpact flag, so under hipCaution both are swapped for a
+// printed non-jump version and the session still runs instead of vanishing.
+function henryBlocked(id){
+  const d=exById(id);
+  return !d||plyoHidden(d)||userAvoids(d);
+}
+function henryVariants(session,hspu){
+  if(session==='upper')return{
+    top:hspu?'handstand_pushup':'pike_pushup',
+    b:henryBlocked('burpees')?'step_back_burpee':'burpees'};
+  if(session==='lower')return{b:henryBlocked('lunge_hops')?'reverse_lunge':'lunge_hops'};
+  return{};
+}
+// One gate, two answers: whether tonight is the call, and if not, why — so the
+// open card can say it in words instead of silently not starring itself.
+function henryGate(){
+  const session=henryNextSession();
+  const mins=henrySessionMins(session);
+  const fail=why=>({rx:null,why,session,mins});
+  const dow=todayDow();
+  const d=S.program?.week?.[dow];
+  const dd=(d&&!d.rest)?d:null;
+  const sess=dd?.eveningSession||((dd&&!dd.isLunch)?dd:null);
+  if(!sess)return fail(dd?'only a lunch today, and this is too sweaty for the no-shower box':'no session is scheduled today');
+  if(henryDoneToday())return fail('already logged today');
+  if(!henryDue())return fail(`last run ${henryDaysSince()} days ago; due every ${HENRY_EVERY_DAYS}`);
+  if(centuryDows(S.weekPlan?.availability).includes(dow))return fail('today hosts the Pull-up Century');
+  const otherDone=(typeof cindyDoneToday==='function'&&cindyDoneToday())||(typeof emomDoneToday==='function'&&emomDoneToday())
+    ||(typeof combatTestDoneToday==='function'&&combatTestDoneToday())||(typeof pyramidDoneToday==='function'&&pyramidDoneToday());
+  if(otherDone)return fail('another benchmark is already logged today');
+  if((typeof combatTestPrescription==='function'&&combatTestPrescription())
+    ||(typeof pyramidPrescription==='function'&&pyramidPrescription())
+    ||(typeof cindyPrescription==='function'&&cindyPrescription())
+    ||(typeof emomPrescription==='function'&&emomPrescription()))return fail('another benchmark owns tonight');
+  const key=sess.equipmentKey||'ymca';
+  if(HENRY_EXCLUDED_GYMS.includes(key))return fail('the YMCA evening is kept for the heavy barbell work only it can host');
+  // Priced whole: evening prep + Part A + Part B at its cap + the daily spine
+  // work. Part A is never shrunk to force a fit — 20 minutes IS the test.
+  const needed=mins+PREP_BUDGET_MINS.evening+LUNCH_LEDGER.spineMins;
+  const have=sess.mins||60;
+  if(have<needed)return fail(`the evening is ${have} min and this needs ${needed}${have<=RDJ35_MINS?' (the RDJ 35-minute box)':''}`);
+  return{rx:{key,gymName:EQUIPMENT_PRESETS[key]?.name||'this location',needed,session,mins},why:'',session,mins};
+}
+function henryPrescription(){return henryGate().rx;}
+
+// ── Scoring → logged reps → MRV ──
+// One set entry per movement holding TOTAL reps (the Cindy/EMOM convention), so
+// nothing that doesn't know the `henry` flag reads it as N working sets, and
+// weight 0 so it never feeds loggedBaseline / progression.
+const henryN=v=>Math.max(0,parseInt(v)||0);
+function henryDeathByReps(min,partial,step){
+  const m=Math.min(henryN(min),HENRY_DEATHBY_CAP_MIN);
+  return step*m*(m+1)/2+henryN(partial);
+}
+// Death-by ladders are priced as CONDITIONING with a stated cost, the Combat
+// Test's distance-event convention: one hard set, whichever variant ran.
+const HENRY_DEATHBY_MRV_SETS=1;
+function henryExercises(session,sc,variants){
+  const ex=[];
+  const add=(id,name,muscle,rMin,rMax,reps,extra)=>{if(reps>0)ex.push({id,name,muscle,type:'compound',rMin,rMax,sets:[{weight:0,reps}],...(extra||{})});};
+  if(session==='upper'){
+    const top=Math.min(5,Math.max(3,henryN(sc.aTop)||5));
+    const R=henryN(sc.aRounds),E=henryN(sc.aReps);
+    const topDef=exById(variants.top);
+    add(variants.top,topDef?.name||'Pike Push-ups','shoulders',topDef?.rMin||5,topDef?.rMax||12,R*top+Math.min(E,top));
+    add('bw_pushups','Push-ups','chest',12,25,R*10+Math.min(Math.max(E-top,0),10));
+    add('hands_elevated_pushup','Hands-Elevated Push-ups','chest',12,25,R*15+Math.min(Math.max(E-top-10,0),15));
+    const bDef=exById(variants.b);
+    add(variants.b,bDef?.name||'Burpees','core',8,15,henryDeathByReps(sc.bMin,sc.bReps,1),{mrvSets:HENRY_DEATHBY_MRV_SETS});
+  }else if(session==='lower'){
+    const T=henryN(sc.aReps);
+    const cyc=Math.floor(T/300),rem=T%300;
+    // Lunges are counted PER LEG everywhere else in this app, so 100 lunges log
+    // as 50; squats log as total reps.
+    const rev=cyc*100+Math.min(rem,100),fwd=cyc*100+Math.min(Math.max(rem-100,0),100),sq=cyc*100+Math.min(Math.max(rem-200,0),100);
+    add('reverse_lunge','Reverse Lunges (bodyweight)','legs',6,10,Math.round(rev/2),{henryLoad:true});
+    add('forward_lunge','Forward Lunges','legs',10,20,Math.round(fwd/2),{henryLoad:true});
+    add('bw_squat','Bodyweight Squats','legs',20,40,sq,{henryLoad:true});
+    const jumps=variants.b==='lunge_hops';
+    add(variants.b,jumps?'Split Squat Jumps (death-by)':'Reverse Lunges (death-by, no jump)','legs',5,8,henryDeathByReps(sc.bMin,sc.bReps,2),{mrvSets:HENRY_DEATHBY_MRV_SETS,henryLoad:true});
+  }else{
+    const sets=Math.min(20,henryN(sc.aSets));
+    const sqR=Math.min(20,Math.max(15,henryN(sc.aSq)||15)),puR=Math.min(15,Math.max(10,henryN(sc.aPu)||10));
+    add('bw_squat','Bodyweight Squats','legs',20,40,Math.ceil(sets/2)*sqR,{henryLoad:true});
+    add('bw_pushups','Push-ups','chest',12,25,Math.floor(sets/2)*puR);
+    const rungs=Math.min(12,henryN(sc.ladder));
+    // Rungs completed from the top: 12, 11, ... — reps are the sum of those.
+    const ladderReps=rungs?(12+(12-rungs+1))*rungs/2:0;
+    add('bw_pushups','12-to-1 Ladder Push-ups','chest',12,25,ladderReps);
+    // The ladder's plank seconds and the 50/10 core are timed holds with no rep
+    // count to price, so they state a cost: the ladder's 78 s at most one set,
+    // pro rata; 50/10 one set per 150 s held (5 rounds ≈ 1.7, 10 ≈ 3.3).
+    add('henry_ladder_plank','12-to-1 High Plank','core',1,1,ladderReps,{mrvSets:Math.round(rungs/12*10)/10});
+    const core=Math.min(HENRY_CORE_ROUNDS_MAX,henryN(sc.core));
+    add('henry_core_5010','50/10 Plank Hold','core',1,1,core,{mrvSets:Math.round(core*50/150*10)/10});
+  }
+  return ex;
+}
+// Score shape per session, and what counts as a CLEAN Full Body (the vest gate).
+function henryScoreLine(session,sc,variants){
+  if(!sc)return'';
+  if(session==='upper')return`${henryN(sc.aRounds)} rounds + ${henryN(sc.aReps)} reps · ${variants?.b==='step_back_burpee'?'step-back ':''}burpees to minute ${Math.min(henryN(sc.bMin),HENRY_DEATHBY_CAP_MIN)}${henryN(sc.bReps)?` + ${henryN(sc.bReps)}`:''}`;
+  if(session==='lower')return`${henryN(sc.aReps)} leg reps · ${variants?.b==='reverse_lunge'?'reverse lunges':'split squat jumps'} to minute ${Math.min(henryN(sc.bMin),HENRY_DEATHBY_CAP_MIN)}${henryN(sc.bReps)?` + ${henryN(sc.bReps)}`:''}`;
+  return`${Math.min(20,henryN(sc.aSets))}/20 EMOM sets${henryN(sc.ladder)?` · ladder ${Math.min(12,henryN(sc.ladder))===12?'complete':`${Math.min(12,henryN(sc.ladder))} of 12 rungs`}`:''}${henryN(sc.core)?` · 50/10 ×${Math.min(HENRY_CORE_ROUNDS_MAX,henryN(sc.core))}`:''}`;
+}
+function henryClean(log){
+  return !!log&&log.henrySession==='full'&&henryN(log.henryScore?.aSets)>=20&&henryN(log.henryScore?.ladder)>=12;
+}
+// Comparable score per session: AMRAP first, death-by second (rounds and reps
+// collapse to one number per part). Best and last, like Cindy and EMOM.
+function henryRank(session,sc){
+  if(!sc)return[0,0];
+  if(session==='upper'){const top=Math.min(5,Math.max(3,henryN(sc.aTop)||5));return[henryN(sc.aRounds)*(top+25)+henryN(sc.aReps),henryDeathByReps(sc.bMin,sc.bReps,1)];}
+  if(session==='lower')return[henryN(sc.aReps),henryDeathByReps(sc.bMin,sc.bReps,2)];
+  return[henryN(sc.aSets),henryN(sc.ladder)];
+}
+function henryStats(session){
+  const logs=henryLogs().filter(l=>l.henrySession===session);
+  let best=null;
+  logs.forEach(l=>{
+    const r=henryRank(session,l.henryScore),b=best?henryRank(session,best.henryScore):null;
+    if(!b||r[0]>b[0]||(r[0]===b[0]&&r[1]>b[1]))best=l;
+  });
+  return{count:logs.length,best,last:logs[logs.length-1]||null};
+}
+// The vest is the stated NEXT STEP, never a default: only where Sam's own kit is
+// on hand (own_gear — never the YMCA or a hotel), only on the Full Body EMOM and
+// ladder, and only once the last Full Body was completed clean. Never on a
+// death-by ladder.
+function henryVestReady(equipmentKey){
+  const eq=EQUIPMENT_PRESETS[equipmentKey]?.equipment||[];
+  if(!eq.includes('own_gear'))return false;
+  const last=henryStats('full').last;
+  return henryClean(last);
 }
 
 
@@ -5869,9 +6123,11 @@ function getWeeklySetVolumes(){
       });
       return;
     }
-    if(log.combatTest){
+    if(log.combatTest||log.henry){
       // Distance events state their own cost; rep events price off the same
       // Century anchor as every other benchmark. See combatTestMrvSets.
+      // The Henry family (2026-12-18) uses the same split: rep-priced movements
+      // off the anchor, death-by ladders and timed holds with a stated mrvSets.
       (log.exercises||[]).forEach(ex=>{
         const full=exFull(ex);
         creditVolume(volumes,full,combatTestMrvSets(ex,full));
@@ -6312,6 +6568,13 @@ function weightedLegEx(e){return !e.noWeight&&!(e.tags||[]).includes('calf')&&(e
 function weightedLegLog(exLog){
   const full=[...EX,...(S.customExercises||[])].find(x=>x.id===exLog.id);
   if(full&&(full.tags||[]).includes('calf'))return false;
+  // HENRY BODYWEIGHT (2026-12-18): a logged Henry leg day — 300+ lunges and
+  // squats, or a jump/lunge death-by ladder — is an ACCENT leg day by volume
+  // even though nothing is on the bar, so it counts toward the 48h light window
+  // (legsRecovered's lastAny). It can never count as HEAVY: none of its ids
+  // carry 'strength'. Only logs stamped `henryLoad` take this path, so no
+  // ordinary bodyweight leg work changes how the weighted-only rule treats it.
+  if(exLog.henryLoad)return true;
   const sets=(exLog.sets||[]).filter(s=>s&&s.reps>0);
   if(sets.length)return sets.some(s=>(s.weight||0)>0);
   return full?weightedLegEx(full):true;
@@ -6798,7 +7061,7 @@ function getMRVBreakdown(){
       // The same rep-priced century and pyramid costs getWeeklySetVolumes
       // charges, so the breakdown always reconciles with the widget totals.
       const sets=l.century?centuryMrvSets(centuryRepsOf(l))
-        :l.combatTest?combatTestMrvSets(ex,exFull(ex))
+        :(l.combatTest||l.henry)?combatTestMrvSets(ex,exFull(ex))
         :(l.pyramid||l.cindy||l.emom)?pyramidMrvSets(exFull(ex),pyramidRepsOf(ex))
         :raw;
       addWithSecondary(ex,sets,{dow,dayLabel:DOW[dow],source:l.isCustom?'custom':'logged',sessionName:l.dayName});
@@ -9529,6 +9792,107 @@ function combatTestHTML(dd){
     </div>
   </div>`;
 }
+// The Henry bodyweight card. Same three states as the other benchmarks —
+// logged / collapsed offer / open — plus a session picker, because the family
+// is three sessions: the rotation SUGGESTS the next one, he can run any.
+// Scores are typed (an AMRAP total of 300+ is not a +1 button), and every
+// input writes straight into the S.henry draft so a re-render can't lose them.
+function henryHTML(dd){
+  const done=henryDoneToday();
+  const draft=henryDraft();
+  const started=!!draft.startedAt;
+  const gate=henryGate();
+  const rx=gate.rx;
+  if(done){
+    return`<div style='margin-top:10px;padding:12px 14px;background:var(--surf2);border:1px solid rgba(74,222,128,.3);border-radius:12px;text-align:left'>
+      <div style='font-size:13px;font-weight:700;color:var(--ok)'>&#9989; Henry ${HENRY_SESSIONS[done.henrySession]?.label||''} logged — ${henryScoreLine(done.henrySession,done.henryScore,done.henryVariants)}</div>
+    </div>`;
+  }
+  if(!S.henryOpen&&!started&&!rx){
+    const since=henryDaysSince();
+    return`<div style='margin-top:10px;padding:10px 14px;background:var(--surf2);border:1px solid var(--bdr);border-radius:12px;display:flex;align-items:center;gap:10px'>
+      <div style='flex:1;font-size:12px;color:var(--mut)'><strong style='color:var(--txt)'>&#129336; Henry Bodyweight</strong> — Upper / Lower / Full Body, a mat and nothing else. Next up: ${HENRY_SESSIONS[gate.session].label}.${since===Infinity?' Never run.':` Last run ${since} days ago.`}</div>
+      <button class='btn btn-g btn-sm' data-action='henry-toggle' style='width:auto;flex-shrink:0'>Open</button>
+    </div>`;
+  }
+  const session=draft.session;
+  const def=HENRY_SESSIONS[session];
+  const sc=draft.scores||{};
+  const variants=henryVariants(session,!!draft.hspu);
+  const key=dd?.eveningSession?.equipmentKey||dd?.equipmentKey||S.eveningLocation||'bodyweight';
+  const tabs=HENRY_ROTATION.map(k=>`<button class='btn ${k===session?'btn-p':'btn-g'} btn-sm' data-action='henry-session' data-s='${k}' style='width:auto;flex:1'>${HENRY_SESSIONS[k].label}${k===gate.session?' &#183; next':''}</button>`).join('');
+  const field=(f,label,max,ph)=>`<label style='display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)'>${label}<input type='number' inputmode='numeric' min='0' max='${max}' value='${sc[f]!=null&&sc[f]!==''?henryN(sc[f]):''}' placeholder='${ph}' data-henry-field='${f}' style='width:64px;padding:4px 6px;font-size:13px;background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:8px'></label>`;
+  const part=(tag,p,body)=>`<div style='padding:8px 0;border-bottom:1px solid var(--bdr)'>
+      <div style='font-size:12px;font-weight:700;color:var(--txt)'>${tag} &middot; ${p.n}</div>
+      <div style='font-size:11px;color:var(--mut);line-height:1.6;margin-top:2px'>${p.d}</div>
+      ${body}
+    </div>`;
+  const flag=t=>`<div style='font-size:11px;color:var(--warn);line-height:1.55;margin-top:4px'>&#9888; ${t}</div>`;
+  const note=t=>`<div style='font-size:11px;color:var(--mut);line-height:1.55;margin-top:4px'>${t}</div>`;
+  const row=(...f)=>`<div style='display:flex;flex-wrap:wrap;gap:10px;margin-top:6px'>${f.join('')}</div>`;
+  let body='';
+  if(session==='upper'){
+    const hs=!!draft.hspu;
+    body+=part('A',def.a,
+      `<div style='margin-top:6px'><button class='btn btn-g btn-sm' data-action='henry-hspu' style='width:auto'>${hs?'&#9745;':'&#9744;'} Top rung: handstand push-ups instead of pike</button></div>`
+      +(hs?flag('Handstand push-ups are INVERTED OVERHEAD PRESSING: standing overhead pressing hurts your lower back (four press variants are on your avoid list), and the left shoulder objects to loaded end range. If you take this rung, keep the ribs down, do not arch, and put an abmat or folded mat under the head so the bottom stops short of end range. Pike is the default for a reason.'):note('Top rung is <strong>pike push-ups</strong> (default): head stops level with the hands. Handstand push-ups are opt-in only.'))
+      +row(field('aTop','Top-rung reps per round',5,'5'),field('aRounds','Rounds',99,'0'),field('aReps','+ reps',29,'0')));
+    body+=part('B',variants.b==='step_back_burpee'
+        ?{n:'Death by Step-Back Burpees (hip caution)',d:def.b.d.replace('1 burpee','1 step-back burpee')}
+        :def.b,
+      (variants.b==='step_back_burpee'
+        ?flag('STANDARD is a jumping burpee. Hip caution is on and true impact plyos are banned for the left hip, so YOUR VERSION steps back and steps in with no jump. Same ladder, same score; the log says which one you ran.')
+        :note('Jump softly. If the left hip pinches on the landings, finish the ladder as step-back burpees.'))
+      +row(field('bMin','Last full minute',HENRY_DEATHBY_CAP_MIN,'0'),field('bReps','+ partial reps',HENRY_DEATHBY_CAP_MIN,'0')));
+  }else if(session==='lower'){
+    body+=part('A',def.a,
+      flag('100 forward lunges are the published standard, and forward is the hip-flexion-heavier direction (your hip-friendly default is the reverse lunge). Front shin close to vertical, rear knee toward the floor. On the left side, stop the descent the moment the front of the hip pinches: shorten the step or the depth; if it keeps pinching, do the forward 100 as reverse lunges and note it.')
+      +row(field('aReps','Total reps',999,'0')));
+    body+=part('B',variants.b==='reverse_lunge'
+        ?{n:'Death by Reverse Lunges (hip caution)',d:def.b.d.replace('alternating the lead leg','alternating legs, stepping back').replace('when the landings lose control','when the depth or balance goes')}
+        :def.b,
+      (variants.b==='reverse_lunge'
+        ?flag('STANDARD is split squat jumps: repeated hard landings. Hip caution is on and true impact plyos are banned for the left hip, so YOUR VERSION is the same ladder as reverse lunges, no jump. The log says which one you ran.')
+        :note('Land soft and quiet, front knee tracking over the toes. The moment the landings get loud or the left hip pinches, the ladder is over: log that minute.'))
+      +row(field('bMin','Last full minute',HENRY_DEATHBY_CAP_MIN,'0'),field('bReps','+ partial reps',HENRY_DEATHBY_CAP_MIN*2,'0')));
+  }else{
+    const vest=henryVestReady(key);
+    body+=part('A',def.a,
+      row(field('aSq','Squats per set',20,'15'),field('aPu','Push-ups per set',15,'10'),field('aSets','Sets completed',20,'0'))
+      +(vest?note(`&#127947; <strong>Next step: the vest.</strong> Your last Full Body was clean (20/20 sets and the full ladder), so run the EMOM in the weighted vest — the article's loaded-backpack progression and the 10 kg vest Henry uses. Same reps; drop them if they stop fitting the minute.`):''));
+    body+=part('B',def.b,
+      (vest?note('Vest on for the ladder too, once the EMOM went clean with it.'):'')
+      +row(field('ladder','Rungs done (12 = complete)',12,'0')));
+    body+=part('Core',{n:'50/10 plank (optional)',d:`Henry's "strong abs" session is 50 s hold / 10 s off for an HOUR. The scaled dose is 5–${HENRY_CORE_ROUNDS_MAX} rounds (5–${HENRY_CORE_ROUNDS_MAX} min). If you do it, it covers today's 60 s spine plank: skip that one rather than doing both.`},
+      row(field('core','Rounds',HENRY_CORE_ROUNDS_MAX,'0')));
+  }
+  const st=henryStats(session);
+  const lunchOnly=dd&&dd.isLunch&&!dd.eveningSession;
+  const lunchWarn=lunchOnly?`<div style='font-size:11px;color:var(--bad);margin-top:8px;line-height:1.6'>&#9888; Lunch-only day. This is ${henrySessionMins(session)} minutes of hard, sweaty work and won't fit the no-shower box. Save it for an evening or a travel day.</div>`:'';
+  const rxNote=rx&&rx.session===session
+    ?`<div style='font-size:11px;color:var(--acc);margin-top:8px;line-height:1.6'>&#11088; <strong>Tonight's call.</strong> ${henryDaysSince()===Infinity?'You have never run it':`It has been ${henryDaysSince()} days`} — one Henry session every ${HENRY_EVERY_DAYS} days, rotating. The evening has the ${rx.needed} min it needs.</div>`
+    :`<div style='font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6'>Not prescribed tonight: ${rx?`the rotation's next session is ${HENRY_SESSIONS[rx.session].label}`:gate.why}. You can still run it.</div>`;
+  const score=st.count
+    ?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>Best: <strong style='color:var(--txt)'>${henryScoreLine(session,st.best.henryScore,st.best.henryVariants)}</strong>${st.last&&st.last!==st.best?` · last: ${henryScoreLine(session,st.last.henryScore,st.last.henryVariants)}`:''}. The prescription never changes; the score is what moves.</div>`
+    :`<div style='font-size:11px;color:var(--mut);margin-top:6px'>First time: Part A is ${HENRY_PART_A_MINS} minutes on the clock, no shorter. Pace it so the last five minutes look like the first five; that becomes the number to beat.</div>`;
+  const total=henrySessionMins(session);
+  return`<div style='margin-top:10px;padding:12px 14px;background:var(--surf2);border:1px solid ${rx&&rx.session===session?'rgba(129,140,248,.45)':'var(--bdr)'};border-radius:12px;text-align:left'>
+    <div style='display:flex;align-items:center;gap:8px;margin-bottom:6px'>
+      <div style='flex:1;font-size:13px;font-weight:800'>&#129336; Henry Bodyweight &middot; ${def.label}</div>
+      ${started?'':`<button class='btn btn-g btn-sm' data-action='henry-toggle' style='width:auto;flex-shrink:0'>Hide</button>`}
+    </div>
+    <div style='display:flex;gap:6px;margin-bottom:6px'>${tabs}</div>
+    <div style='font-size:11px;color:var(--mut);line-height:1.6'>Men's Health's three-day plan built on Henry's approach: a mat, no kit. About ${total} min plus your warm-up${session==='full'?' (+5–10 with the 50/10 core)':` (Part B stops at minute ${HENRY_DEATHBY_CAP_MIN})`}. Never stacked on lifting, a Century or another benchmark.</div>
+    ${body}
+    ${rxNote}
+    ${lunchWarn}
+    ${score}
+    <div style='display:flex;align-items:center;gap:8px;margin-top:10px'>
+      <div style='flex:1;font-size:12px;color:var(--mut)'>${henryScoreLine(session,sc,variants)}</div>
+      <button class='btn btn-ok btn-sm' data-action='henry-finish' style='width:auto'>Log it</button>
+    </div>
+  </div>`;
+}
 function cindyHTML(dd){
   const done=cindyDoneToday();
   const draft=cindyDraft();
@@ -10444,6 +10808,7 @@ function renderDash(){
       ${isActualToday?cindyHTML(dd):''}
       ${isActualToday?emomHTML(dd):''}
       ${isActualToday?combatTestHTML(dd):''}
+      ${isActualToday?henryHTML(dd):''}
       ${isActualToday?dailySpineHTML():''}
     </div>`;
   }
@@ -14077,6 +14442,49 @@ document.addEventListener('click',e=>{
     S.combatTest=null;S.combatTestOpen=false;
     recalcLastWeights();replanCurrentWeek();save();render();return;
   }
+  if(a==='henry-toggle'){S.henryOpen=!S.henryOpen;render();return;}
+  if(a==='henry-session'){
+    const s=btn.dataset.s;
+    if(!HENRY_ROTATION.includes(s))return;
+    const d=henryDraft();
+    if(d.session===s)return;
+    // A different session is a different score sheet: the field names overlap
+    // (aReps is a leg total on Lower and extra reps on Upper), so carrying them
+    // across would log one session's numbers as another's.
+    S.henry={date:d.date,session:s,scores:{},hspu:false,startedAt:null,touchedAt:new Date().toISOString()};
+    S.henryOpen=true;save();render();return;
+  }
+  if(a==='henry-hspu'){
+    const d=henryDraft();
+    S.henry={...d,hspu:!d.hspu,touchedAt:new Date().toISOString()};
+    S.henryOpen=true;save();render();return;
+  }
+  if(a==='henry-finish'){
+    const d=henryDraft();
+    const sc={...(d.scores||{})};
+    const variants=henryVariants(d.session,!!d.hspu);
+    const exercises=henryExercises(d.session,sc,variants);
+    if(!exercises.length){alert('Enter your score first — Part A at least.');return;}
+    const bMin=Math.min(henryN(sc.bMin),HENRY_DEATHBY_CAP_MIN);
+    const ladder=Math.min(12,henryN(sc.ladder)),core=Math.min(HENRY_CORE_ROUNDS_MAX,henryN(sc.core));
+    // Duration is DERIVED from the score (the clock is part of the prescription),
+    // not measured: Part A is always 20, Part B ran to the minute he logged.
+    const duration=d.session==='full'
+      ?HENRY_PART_A_MINS+(ladder?HENRY_TRANSITION_MINS+Math.ceil(HENRY_LADDER_MINS*ladder/12):0)+core
+      :HENRY_PART_A_MINS+(bMin||henryN(sc.bReps)?HENRY_TRANSITION_MINS+Math.min(bMin+1,HENRY_DEATHBY_CAP_MIN):0);
+    // A REAL session (no isCardio), like Cindy, EMOM and the Combat Test: it IS
+    // the day's training, so it marks the day complete, feeds recovery (leg
+    // entries carry henryLoad — see weightedLegLog) and books MRV.
+    S.logs.push({
+      id:Date.now().toString(),date:new Date().toISOString(),
+      dayName:`Henry Bodyweight · ${HENRY_SESSIONS[d.session].label}`,
+      henry:true,henrySession:d.session,henryScore:sc,henryVariants:variants,
+      duration,measured:false,exercises,
+    });
+    S.logs.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+    S.henry=null;S.henryOpen=false;
+    recalcLastWeights();replanCurrentWeek();save();render();return;
+  }
   if(a==='cindy-toggle'){S.cindyOpen=!S.cindyOpen;render();return;}
   if(a==='cindy-round'){
     const d=cindyDraft();
@@ -14590,6 +14998,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(!el||!el.dataset)return;
+  if(el.dataset.henryField){save();return;}
   if(el.dataset.action==='cs-loc'&&S.customSession){
     customHarvest();S.customSession.equipmentKey=el.value;render();return;
   }
@@ -14601,6 +15010,13 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  // Henry card score fields: written into the draft as typed (no render, so
+  // focus stays put); the 'change' handler persists them.
+  if(e.target.dataset&&e.target.dataset.henryField){
+    const d=henryDraft(),now=new Date().toISOString();
+    S.henry={...d,scores:{...(d.scores||{}),[e.target.dataset.henryField]:e.target.value},startedAt:d.startedAt||now,touchedAt:now};
+    return;
+  }
   const src=e.target.dataset.warmupSrc;
   if(src!==undefined&&src!==''){
     updateWarmup(parseInt(src),e.target.value);
@@ -14732,10 +15148,11 @@ async function saveToCloud(){
         S.cindy=mergeCindy(S.cindy,cloud.cindy);
         S.emom=mergeEmom(S.emom,cloud.emom);
         S.combatTest=mergeCombatTest(S.combatTest,cloud.combatTest);
+        S.henry=mergeHenry(S.henry,cloud.henry);
       }
       lastCloudMergeRead=Date.now();
     }
-    const data={cfg:S.cfg,program:S.program,logs:S.logs.slice(-LOG_KEEP),weekPlan:S.weekPlan,lastWeights:S.lastWeights,sleepLog:S.sleepLog||{},pushupLog:S.pushupLog||{},noBarLog:S.noBarLog||{},dmShoulderLog:S.dmShoulderLog||{},ptLog:S.ptLog||{},eveningMins:S.eveningMins||null,eveningLocation:S.eveningLocation||null,customExercises:S.customExercises||[],customTemplates:S.customTemplates||[],deletedSessions:(S.deletedSessions||[]).slice(-20),century:S.century||null,pyramid:S.pyramid||null,cindy:S.cindy||null,emom:S.emom||null,combatTest:S.combatTest||null,updatedAt:S.updatedAt||new Date().toISOString(),fieldUpdated:S.fieldUpdated||{}};
+    const data={cfg:S.cfg,program:S.program,logs:S.logs.slice(-LOG_KEEP),weekPlan:S.weekPlan,lastWeights:S.lastWeights,sleepLog:S.sleepLog||{},pushupLog:S.pushupLog||{},noBarLog:S.noBarLog||{},dmShoulderLog:S.dmShoulderLog||{},ptLog:S.ptLog||{},eveningMins:S.eveningMins||null,eveningLocation:S.eveningLocation||null,customExercises:S.customExercises||[],customTemplates:S.customTemplates||[],deletedSessions:(S.deletedSessions||[]).slice(-20),century:S.century||null,pyramid:S.pyramid||null,cindy:S.cindy||null,emom:S.emom||null,combatTest:S.combatTest||null,henry:S.henry||null,updatedAt:S.updatedAt||new Date().toISOString(),fieldUpdated:S.fieldUpdated||{}};
     await ref.set(data);
     cloudDirty=false;// confirmed in the cloud
   }catch(e){console.error('Cloud save failed',e);}
@@ -14863,6 +15280,10 @@ function mergeEmom(local,cloud){
   return mergeStampedDraft(local,cloud,!!emomDoneToday(),
     c=>typeof c.rounds==='number'&&c.rounds>=0);
 }
+function mergeHenry(local,cloud){
+  return mergeStampedDraft(local,cloud,!!henryDoneToday(),
+    c=>typeof c.session==='string'&&HENRY_ROTATION.includes(c.session));
+}
 function mergeCombatTest(local,cloud){
   return mergeStampedDraft(local,cloud,!!combatTestDoneToday(),
     c=>typeof c.event==='number'&&c.event>=0);
@@ -14950,6 +15371,7 @@ async function loadFromCloud(){
       S.cindy=mergeCindy(S.cindy,cloud.cindy);
       S.emom=mergeEmom(S.emom,cloud.emom);
       S.combatTest=mergeCombatTest(S.combatTest,cloud.combatTest);
+      S.henry=mergeHenry(S.henry,cloud.henry);
       reconcileProgramWithLogs();
       recalcLastWeights();
       lastCloudMergeRead=Date.now();// this WAS a full merge — saveToCloud can skip its read

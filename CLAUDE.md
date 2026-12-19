@@ -1095,6 +1095,88 @@ the harness can act on an EVENT — see `.claude/settings.json` +
     decide about must not appear in something the app chooses on his behalf.
     Same line `db_hang_clean_jerk` draws: reachable when he picks it, never
     generated for him.
+- **`HENRY_SESSIONS` — Thierry Henry bodyweight family (2026-12-18, muse-inbox #33,
+  `henryGate` / `henryHTML` / `henryExercises`)** — Sam: *"Apply this to workout
+  planner logic."* Source checked against the primary pages: Men's Health UK,
+  "Thierry Henry's Bodyweight Workouts" (no fixed Henry routine exists; the
+  three-day plan is the ARTICLE's construction "using Henry's mindset"), the MH
+  print piece for the 50/10 core, and Henry's own Instagram for the 12-to-1
+  finisher and the 10 kg vest. URLs are in the code comment above `HENRY_PART_A_MINS`.
+  - **Three sessions, one rotation, filed as a BENCHMARK** on the Cindy / EMOM /
+    Combat pattern: Upper (20-min pressing AMRAP drop set: pike → push-ups →
+    hands-elevated, then Death by Burpees), Lower (20-min 100 reverse / 100 forward
+    lunges / 100 squats AMRAP, then Death by Split Squat Jumps), Full Body (20-min
+    alternating EMOM squats/push-ups, optional 12-to-1 ladder, optional 50/10 core).
+    NEVER SCHEDULED BY THE GENERATOR. Logged as a REAL session. Its value is the
+    no-gym / travel / bodyweight evening and a repeatable score, not novelty.
+  - **Spacing `HENRY_EVERY_DAYS`=7, rotating** (`henryNextSession`: last logged →
+    next in upper/lower/full; none → upper), so each score is retested every three
+    weeks — between EMOM's 14 and Cindy's 28 — and the three sessions load
+    different tissue. He can run any of the three from the card's picker; the
+    rotation only decides which one is STARRED.
+  - **Deference is one-directional and lowest-priority**: `henryGate` calls the
+    Combat / Pyramid / Cindy / EMOM prescriptions and none of them call it, so it
+    can never take a night from them (scarcity: bodyweight runs anywhere).
+    Also refused on a Century day, at lunch (high sweat), at the YMCA
+    (`HENRY_EXCLUDED_GYMS` — the heavy barbell mandate's only home; the hotel is
+    NOT excluded, a travel day is the point), and when another benchmark is
+    already logged today. `henryGate` returns the reason in words and the open
+    card prints it, so "not prescribed" is never silent.
+  - **Time honesty / RDJ.** Priced whole: evening prep + 20-min Part A + Part B at
+    its cap + spine. Part A is never shortened. Death-by ladders stop at
+    `HENRY_DEATHBY_CAP_MIN`=15 (logged as "15 complete") so the session is bounded;
+    the ladder is priced at `HENRY_LADDER_MINS`=6, transition 2. Upper/Lower need
+    37 + 15 prep + 6 spine = 58 min, Full 49. **Consequence: with the RDJ 35-minute box
+    on (the default) it is never PRESCRIBED, only offered** — the same documented
+    outcome as EMOM 20 and the Combat Test. The card says "the RDJ 35-minute box".
+  - **Injury flags, printed, not silently rewritten:** pike push-up is the default
+    top rung and `handstand_pushup` is opt-in only, with a flag (inverted overhead
+    pressing: lower back + left-shoulder end range). Under `hipCaution`,
+    `plyoHidden` bans `burpees` and `lunge_hops` (= split squat jumps, reused
+    rather than duplicated), so `henryVariants` swaps in `step_back_burpee` and a
+    death-by reverse-lunge ladder and the card prints STANDARD vs YOUR VERSION —
+    the session still runs instead of vanishing. `forward_lunge` keeps the
+    published 100 with a left-hip pinch stop (the `burpee_deadlift` precedent).
+    Every push-up line shares `HENRY_PUSHUP_STOP` (chest to fist height).
+  - **Volume** (`log.henry` joins `log.combatTest` in both `getWeeklySetVolumes`
+    and `getMRVBreakdown`, priced by `combatTestMrvSets`): rep movements off the
+    Century anchor via `pyramidMrvSets`; death-by ladders cost a stated
+    `HENRY_DEATHBY_MRV_SETS`=1 (conditioning, whichever variant ran); the ladder
+    plank and 50/10 state their own cost (≤1 set pro rata; one set per 150 s held).
+    One set entry per movement holding TOTAL reps, weight 0, lunges counted per
+    leg. Measured: Upper 8 rounds + burpees to minute 10 books shoulders 1.6 / chest 3.3
+    / core 1; a 300-rep Lower to death-by minute 8 books legs 4.9.
+  - **Recovery: `henryLoad` on Henry leg entries makes `weightedLegLog` count them
+    — for the 48h LIGHT leg window only** (none of the ids carry `strength`, so
+    never the 72h heavy one). Without it a 300-lunge day moved no leg clock at all
+    under the weighted-only legs rule. Only stamped logs take the path, so
+    ordinary bodyweight leg work is treated exactly as before (asserted).
+  - **50/10 core** at MH's scaled dose (5–10 rounds) on the Full Body card only,
+    optional, and the card says it covers that day's spine plank — skip the 60 s
+    plank rather than doing both. **Vest** (`henryVestReady`) appears only where
+    `own_gear` is on hand, only on the Full Body EMOM/ladder, and only after the
+    last Full Body was clean (20/20 sets + full ladder). Never on a death-by.
+  - New EX entries, each placed after its block's established entries:
+    `pike_pushup` and `hands_elevated_pushup` (after `handstand_pushup`),
+    `forward_lunge` (after `walking_lunge`, no `LEG_EMPHASIS_TAGS` tag),
+    `step_back_burpee` (after `burpees`, `conditioning` + `highSweat`, not
+    plyometric). 10-week daily-replan pick sweep, 3 profiles × RDJ on/off: all
+    four and `handstand_pushup` take **0** generator picks, same as baseline.
+  - **Found, not changed (flagged to Sam):** `handstand_pushup`'s cue says "Lower
+    head to floor" — full-depth inverted pressing, against the shoulder-stop rule;
+    it is never auto-generated (0 picks) but is reachable from the swap list.
+    `pushups_w`'s cue says "Chest to floor", contradicting the push-up shoulder
+    stop, and it IS generated (2 picks in 10 weeks, lunch+3-evening, RDJ off).
+  - Verified: syntax gate; render smoke 355 → 473 (Henry section fails on the
+    `git show HEAD` baseline): each session prescribed by rotation, RDJ
+    offered-not-prescribed, Century / YMCA / lunch / another-benchmark blocked,
+    hotel prescribed, hip-caution variants and flags, the click → typed score →
+    Log it path for all three sessions, rep splits, MRV deltas, the 48h leg window
+    and the unchanged ordinary rule, vest gating, merge, dashboard. Case study:
+    all 7 scenarios byte-identical to baseline. With a Henry log present: a
+    Sunday Lower or Full Body moves Monday's lunch leg slot to back on lunch-only
+    (the 48h window, intended); an Upper log moves one Thursday shoulder slot on
+    the full schedule, exactly as baseline does.
 - **`getFinisher`'s rotation could only ever reach the first SEVEN entries
   (2026-09-10)** — found while checking whether the new medley would ever be
   picked, and much worse than the JUMP_DURABILITY note that half-diagnosed it.
@@ -2721,6 +2803,10 @@ inside a template literal is invisible to the syntax check.
   features (supplement stacks, fasting windows, cold exposure, readiness
   scores) — `fundamentalHabits()` is deliberately limited to interventions with
   real effect sizes that survive a workday.
+- Henry bodyweight family (2026-12-18): handstand push-ups are opt-in only (pike is
+  the default), both death-by impact ladders drop to no-jump versions under
+  `hipCaution`, forward lunges carry the left-hip pinch stop, and every push-up
+  line uses the fist-height shoulder stop. See `HENRY_SESSIONS` above.
 - Lunch sessions stay low-sweat: `highSweat` exercise filter, `lunchOK`
   finisher filter, 90s rest cap — don't route sprint or interval work there.
 - Lunch time-box calibration (2026-07-14, ran ~7 min long): lead lift 3

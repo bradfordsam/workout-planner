@@ -31,7 +31,7 @@ const sandbox={
   console,
   localStorage:{getItem:()=>null,setItem(){},removeItem(){}},
   document:(function(){const el=()=>({innerHTML:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},addEventListener(){},removeEventListener(){},setAttribute(){},getAttribute:()=>null,appendChild(){},remove(){},dataset:{},checked:false,textContent:''});
-    return{addEventListener(){},removeEventListener(){},getElementById:el,querySelector:el,querySelectorAll:()=>[],createElement:el,visibilityState:'hidden',body:el()};})(),
+    return{addEventListener(t,fn){(sandbox.__docListeners=sandbox.__docListeners||{})[t]=(sandbox.__docListeners[t]||[]).concat(fn);},removeEventListener(){},getElementById:el,querySelector:el,querySelectorAll:()=>[],createElement:el,visibilityState:'hidden',body:el()};})(),
   navigator:{},alert(){},confirm:()=>false,prompt:()=>null,
   setInterval:()=>0,clearInterval(){},setTimeout:()=>0,clearTimeout(){},
   fetch:()=>Promise.reject(new Error('no network')),
@@ -557,6 +557,184 @@ console.log('  auto blocks');
     ok(/Incline DB Press/.test(out)&&/Barbell Back Squat/.test(out),'program week: both same-day exercise lists show');
   }
   S.logs=before;
+})();
+// ─── Henry bodyweight family (2026-12-18, muse-inbox #33) ───
+// Reachability, not just rendering: each of the three sessions PRESCRIBED, then
+// offered-not-prescribed (RDJ box), hip-caution-gated, Century-day-blocked,
+// YMCA, lunch-only and another-benchmark-owns-the-night — plus the handler path
+// (session pick, typed score, Log it) through to the log, MRV and leg recovery.
+(function(){
+  const has=n=>{try{return get('typeof '+n)==='function';}catch(e){return false;}};
+  ok(has('henryGate')&&has('henryHTML')&&has('henryExercises'),'henry: functions exist');
+  if(!has('henryGate'))return;
+  const L=sandbox.__docListeners||{};
+  const click=(action,data)=>{const btn={dataset:{action,...(data||{})}};(L.click||[]).forEach(fn=>fn({target:{closest:()=>btn}}));};
+  const type=(field,value)=>{const t={dataset:{henryField:field},value:String(value)};(L.input||[]).forEach(fn=>fn({target:t}));(L.change||[]).forEach(fn=>fn({target:t}));};
+  ok((L.click||[]).length>0&&(L.input||[]).length>0,'henry: click/input listeners captured');
+  const savedLogs=S.logs.slice(),savedProgram=S.program,savedWeek=S.program.week[3],savedCfg=JSON.stringify(S.cfg);
+  get('__origCenturyDows=centuryDows');
+  const noCentury=()=>get('centuryDows=function(){return [];}');
+  noCentury();
+  const iso=d=>new Date(d+'T18:00:00').toISOString();
+  // Cindy, EMOM and the Combat Test logged recently, so none is DUE and none owns tonight.
+  const recentBenchmarks=[
+    {id:'HB1',date:iso('2026-01-02'),dayName:'Cindy',cindy:true,cindyRounds:12,duration:20,exercises:[]},
+    {id:'HB2',date:iso('2026-01-03'),dayName:'EMOM',emom:true,emomRounds:5,duration:20,exercises:[]},
+    {id:'HB3',date:iso('2026-01-04'),dayName:'Combat',combatTest:true,ctEvents:7,ctComplete:true,duration:30,timedMins:30,exercises:[]},
+  ];
+  const prior=sess=>({id:'HP',date:iso('2025-12-28'),dayName:'Henry',henry:true,henrySession:sess,henryScore:{},henryVariants:{},duration:30,exercises:[]});
+  const eve=(mins,key)=>({name:'Chest',desc:'',isLunch:true,exercises:[],eveningSession:{name:'Back',mins,equipmentKey:key,exercises:[]}});
+  const setup=(o)=>{
+    S.logs=savedLogs.concat(recentBenchmarks,o.prior?[prior(o.prior)]:[]).sort((x,y)=>x.date<y.date?-1:1);
+    S.program.week[3]=o.day;S.henry=null;S.henryOpen=false;
+  };
+  // 1) Each session PRESCRIBED in turn, by rotation.
+  [['full','upper'],['upper','lower'],['lower','full']].forEach(([prev,next])=>{
+    setup({prior:prev,day:eve(60,'apartment_gym')});
+    const g=call('henryGate()','henryGate '+next);
+    ok(g&&g.rx&&g.rx.session===next,'henry: '+next+' is PRESCRIBED after '+prev+' (why: '+(g&&g.why)+')');
+    const out=call('henryHTML(todayDay())','henryHTML rx '+next);
+    if(out!==null){clean(out,'henryHTML rx '+next);ok(/Tonight's call/.test(out)&&out.includes(call('HENRY_SESSIONS.'+next+'.label','lbl')),'henry: '+next+' card is expanded with the call');}
+    ok(call('emomPrescription()','emom')===null&&call('cindyPrescription()','cindy')===null,'henry: no other benchmark claims that night');
+  });
+  // Never with no history → Upper.
+  setup({day:eve(60,'apartment_gym')});
+  ok(call('henryGate().rx.session','first')==='upper','henry: first ever session is Upper');
+  // 2) OFFERED, not prescribed: the RDJ 35-minute box.
+  setup({day:eve(35,'apartment_gym')});
+  let g=call('henryGate()','gate rdj');
+  ok(g&&!g.rx&&/RDJ/.test(g.why),'henry: 35-min evening is not prescribed, and says RDJ ('+(g&&g.why)+')');
+  let out=call('henryHTML(todayDay())','henryHTML collapsed');
+  if(out!==null){clean(out,'henryHTML collapsed');ok(/Henry Bodyweight/.test(out)&&/henry-toggle/.test(out)&&!/Tonight's call/.test(out),'henry: collapsed offer card');}
+  S.henryOpen=true;
+  out=call('henryHTML(todayDay())','henryHTML open not-rx');
+  if(out!==null){clean(out,'henryHTML open not-rx');ok(/Not prescribed tonight/.test(out)&&/RDJ/.test(out),'henry: open card says why not');}
+  // With RDJ on, generated evenings really are 35 (so the RDJ case is the live default).
+  ok(call('genProgram(S.cfg,S.weekPlan.availability,S.logs).week.filter(d=>d&&d.eveningSession).every(d=>d.eveningSession.mins<=35)','rdj mins')===true,'henry: RDJ on caps generated evenings at 35');
+  // 3) Century day, YMCA, lunch-only, another benchmark.
+  setup({prior:'full',day:eve(60,'apartment_gym')});
+  get('centuryDows=function(){return [todayDow()];}');
+  g=call('henryGate()','gate century');ok(g&&!g.rx&&/Century/.test(g.why),'henry: blocked on a Century day');
+  noCentury();
+  setup({prior:'full',day:eve(60,'ymca')});
+  g=call('henryGate()','gate ymca');ok(g&&!g.rx&&/YMCA/.test(g.why),'henry: not prescribed at the YMCA');
+  setup({prior:'full',day:eve(60,'hotel_gym')});
+  g=call('henryGate()','gate hotel');ok(g&&g.rx,'henry: prescribed at the hotel gym (travel day)');
+  setup({prior:'full',day:{name:'Chest',desc:'',isLunch:true,exercises:[]}});
+  g=call('henryGate()','gate lunch');ok(g&&!g.rx&&/lunch/.test(g.why),'henry: never prescribed at lunch');
+  S.henryOpen=true;out=call('henryHTML(todayDay())','henryHTML lunch');
+  if(out!==null){clean(out,'henryHTML lunch');ok(/Lunch-only day/.test(out),'henry: lunch-only warning');}
+  setup({prior:'full',day:eve(60,'apartment_gym')});
+  S.logs=S.logs.filter(l=>!l.emom);
+  ok(!!call('emomPrescription()','emom due'),'henry: EMOM due and prescribable');
+  g=call('henryGate()','gate other');ok(g&&!g.rx&&/another benchmark/.test(g.why),'henry: defers to a prescribed benchmark');
+  // 4) Hip caution gates both impact ladders, with a printed substitute.
+  setup({prior:'full',day:eve(60,'apartment_gym')});
+  S.cfg.hipCaution=true;
+  ok(call("henryVariants('lower',false).b",'v lower')==='reverse_lunge','henry: hip caution → death-by reverse lunges');
+  ok(call("henryVariants('upper',false).b",'v upper')==='step_back_burpee','henry: hip caution → step-back burpees');
+  ok(call("henryVariants('upper',false).top",'v top')==='pike_pushup'&&call("henryVariants('upper',true).top",'v top2')==='handstand_pushup','henry: pike default, handstand opt-in');
+  S.henry={date:call('todayStr()','t'),session:'lower',scores:{},hspu:false,startedAt:null,touchedAt:null};S.henryOpen=true;
+  out=call('henryHTML(todayDay())','henryHTML lower hip');
+  if(out!==null){clean(out,'henryHTML lower hip');ok(/Death by Reverse Lunges \(hip caution\)/.test(out)&&/STANDARD is split squat jumps/.test(out),'henry: lower card prints standard + substitute');ok(/100 forward lunges are the published standard/.test(out)&&/pinch/.test(out),'henry: forward-lunge hip flag');}
+  S.henry.session='upper';
+  out=call('henryHTML(todayDay())','henryHTML upper hip');
+  if(out!==null){clean(out,'henryHTML upper hip');ok(/Step-Back Burpees/.test(out)&&/fist height/.test(out)&&!/chest to (the )?floor/i.test(out),'henry: upper card substitute + shoulder-stop push-up cue');}
+  S.henry.hspu=true;out=call('henryHTML(todayDay())','henryHTML hspu');
+  if(out!==null)ok(/INVERTED OVERHEAD PRESSING/.test(out),'henry: handstand rung prints its flag');
+  S.cfg.hipCaution=false;
+  if(!call('shinCareOn()','shin')){
+    ok(call("henryVariants('lower',false).b",'v lower2')==='lunge_hops'&&call("henryVariants('upper',false).b",'v upper2')==='burpees','henry: no hip caution → the standard jump ladders');
+  }
+  S.cfg.hipCaution=true;
+  // 5) Handler path → log → MRV → recovery, all three sessions.
+  const vol=()=>{const v=JSON.parse(JSON.stringify(call('getWeeklySetVolumes()','vol')||{}));['chest','back','shoulders','legs','biceps','triceps','core'].forEach(k=>v[k]=v[k]||0);return v;};
+  const run=(sess,scores,hspu)=>{
+    setup({prior:null,day:eve(60,'apartment_gym')});
+    S.logs=S.logs.filter(l=>!l.henry);
+    const before=vol();
+    click('henry-toggle');
+    click('henry-session',{s:sess});
+    if(hspu)click('henry-hspu');
+    Object.entries(scores).forEach(([k,v])=>type(k,v));
+    ok(S.henry&&S.henry.startedAt&&S.henry.scores&&String(S.henry.scores[Object.keys(scores)[0]])===String(Object.values(scores)[0]),'henry: '+sess+' typed score lands in the draft');
+    click('henry-finish');
+    const log=S.logs.find(l=>l.henry&&l.henrySession===sess);
+    ok(!!log&&S.henry===null,'henry: '+sess+' Log it writes a henry log and clears the draft');
+    const after=vol();
+    return{log,before,after};
+  };
+  // Upper: 8 rounds + 12 reps (top rung 5), burpees to minute 10 + 3.
+  let r=run('upper',{aTop:5,aRounds:8,aReps:12,bMin:10,bReps:3});
+  if(r.log){
+    const ids=r.log.exercises.map(e=>e.id+':'+e.sets[0].reps).join(',');
+    ok(ids==='pike_pushup:45,bw_pushups:87,hands_elevated_pushup:120,step_back_burpee:58','henry: upper reps split ('+ids+')');
+    ok(r.after.shoulders>r.before.shoulders&&r.after.chest>r.before.chest,'henry: upper books shoulders + chest MRV');
+    ok(Math.abs((r.after.core-r.before.core)-1)<0.6,'henry: death-by booked ~1 conditioning set to core (Δ'+(r.after.core-r.before.core).toFixed(2)+')');
+    ok(r.log.exercises.every(e=>e.sets[0].weight===0),'henry: weight 0 on every entry');
+    ok(!r.log.isCardio,'henry: a REAL session (no isCardio)');
+    out=call('henryHTML(todayDay())','henryHTML done');if(out!==null){clean(out,'henryHTML done');ok(/Henry Upper logged/.test(out)&&/8 rounds \+ 12 reps/.test(out),'henry: done card shows the score');}
+  }
+  // Lower: 300 total, split-squat ladder (hip caution → reverse lunges) to minute 8 + 2.
+  r=run('lower',{aReps:300,bMin:8,bReps:2});
+  if(r.log){
+    const ids=r.log.exercises.map(e=>e.id+':'+e.sets[0].reps).join(',');
+    ok(ids==='reverse_lunge:50,forward_lunge:50,bw_squat:100,reverse_lunge:74','henry: lower reps split, lunges per leg ('+ids+')');
+    const dL=r.after.legs-r.before.legs;
+    ok(dL>3&&dL<8,'henry: lower books legs MRV (Δ'+dL.toFixed(2)+')');
+    ok(r.log.exercises.every(e=>e.henryLoad),'henry: leg entries carry henryLoad');
+    const t=call('todayStr()','t');
+    const lr=d=>call(`legsRecovered('${d}',[S.logs.find(l=>l.henry&&l.henrySession==='lower')])`,'legsRecovered');
+    ok(lr(call(`addDays('${t}',1)`,'d1'))===false,'henry: legs NOT recovered 24h after a Henry lower day');
+    ok(lr(call(`addDays('${t}',2)`,'d2'))===true,'henry: legs recovered at 48h (light window, never the heavy 72h)');
+    const plain=JSON.parse(JSON.stringify(S.logs.find(l=>l.henry&&l.henrySession==='lower')));
+    plain.henry=false;plain.exercises.forEach(e=>delete e.henryLoad);
+    sandbox.__plain=plain;
+    ok(call(`legsRecovered(addDays(todayStr(),1),[__plain])`,'plain')===true,'henry: ordinary bodyweight leg logs still do NOT lock legs (rule unchanged)');
+  }
+  // Full: 20/20 sets of 15 squats / 10 push-ups, full ladder, 6 rounds 50/10.
+  r=run('full',{aSq:15,aPu:10,aSets:20,ladder:12,core:6});
+  if(r.log){
+    const ids=r.log.exercises.map(e=>e.id+':'+e.sets[0].reps).join(',');
+    ok(ids==='bw_squat:150,bw_pushups:100,bw_pushups:78,henry_ladder_plank:78,henry_core_5010:6','henry: full reps split ('+ids+')');
+    ok(r.after.legs>r.before.legs&&r.after.chest>r.before.chest&&r.after.core>r.before.core,'henry: full books legs + chest + core');
+    ok(call('henryClean(S.logs.find(l=>l.henry&&l.henrySession==="full"))','clean')===true,'henry: 20/20 + full ladder is clean');
+    ok(call("henryVestReady('apartment_gym')",'vest apt')===true&&call("henryVestReady('ymca')",'vest y')===false&&call("henryVestReady('hotel_gym')",'vest h')===false,'henry: vest only where own_gear is on hand');
+    S.henry={date:call('todayStr()','t'),session:'full',scores:{},hspu:false,startedAt:null,touchedAt:null};S.henryOpen=true;
+    S.logs=S.logs.map(l=>l.henry?{...l,date:iso('2026-01-01')}:l);
+    // Log it calls replanCurrentWeek(), which rebuilds S.program — put tonight back.
+    S.program.week[3]=eve(60,'apartment_gym');
+    out=call('henryHTML(todayDay())','henryHTML full vest');
+    if(out!==null){clean(out,'henryHTML full vest');ok(/Next step: the vest/.test(out)&&/50\/10 plank/.test(out)&&/covers today's 60 s spine plank/.test(out),'henry: full card shows vest step + 50/10 without double-counting the plank');}
+    S.program.week[3]=eve(60,'ymca');
+    out=call('henryHTML(todayDay())','henryHTML full ymca');
+    if(out!==null)ok(!/Next step: the vest/.test(out),'henry: no vest step at the YMCA');
+  }
+  // Breakdown reconciles with the widget totals for henry logs.
+  setup({prior:null,day:eve(60,'apartment_gym')});
+  out=call('renderMRVBreakdown()','renderMRVBreakdown henry');if(out!==null)clean(out,'renderMRVBreakdown with henry logs');
+  // 6) Cloud merge: newer stamp wins; a session done today kills both drafts.
+  const t=call('todayStr()','t');
+  sandbox.__a={date:t,session:'upper',scores:{aRounds:'5'},startedAt:'2026-01-07T17:00:00Z',touchedAt:'2026-01-07T17:10:00Z'};
+  sandbox.__b={date:t,session:'upper',scores:{aRounds:'7'},startedAt:'2026-01-07T16:59:00Z',touchedAt:'2026-01-07T17:20:00Z'};
+  S.logs=savedLogs.slice();
+  const m=call('mergeHenry(__a,__b)','merge');
+  ok(m&&m.scores.aRounds==='7'&&m.startedAt==='2026-01-07T16:59:00Z','henry: merge keeps the newer draft and the earliest start');
+  ok(call("mergeHenry(__a,{date:'x',session:'bogus'})",'merge bad').scores.aRounds==='5','henry: malformed cloud draft is ignored');
+  S.logs=savedLogs.concat([{id:'HD',date:new Date(simNowMs).toISOString(),henry:true,henrySession:'upper',henryScore:{},exercises:[]}]);
+  ok(call('mergeHenry(__a,__b)','merge done')===null,'henry: logged today → no draft resurrects');
+  // 7) The movements the protocol needs exist, are reachable, and carry the flags.
+  ['pike_pushup','hands_elevated_pushup','forward_lunge','step_back_burpee','reverse_lunge','burpees','lunge_hops','handstand_pushup'].forEach(id=>ok(!!call(`exById('${id}')`,'ex '+id),'henry: '+id+' in EX'));
+  ok(call("exById('step_back_burpee').tags.includes('plyometric')",'sbb')===false&&call("exById('step_back_burpee').highSweat",'sbb2')===true,'henry: step-back burpee is not plyometric, is highSweat');
+  ok(call("plyoHidden(exById('lunge_hops'))",'lh')===true,'henry: split squat jumps stay banned under hip caution');
+  ok(/fist height/.test(call("HENRY_PUSHUP_STOP",'stop')),'henry: one shared push-up stop line');
+  // Dashboard carries the card.
+  setup({prior:'full',day:eve(60,'apartment_gym')});
+  out=call('renderDash()','renderDash henry');if(out!==null){clean(out,'renderDash henry');ok(/Henry Bodyweight/.test(out),'henry: dashboard shows the card');}
+  // Restore.
+  get('centuryDows=__origCenturyDows');
+  S.program=savedProgram;S.logs=savedLogs;S.program.week[3]=savedWeek;S.henry=null;S.henryOpen=false;
+  Object.assign(S.cfg,JSON.parse(savedCfg));
 })();
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
