@@ -112,6 +112,19 @@ the harness can act on an EVENT — see `.claude/settings.json` +
 
 ## Architecture notes
 
+- Century needs a bar (2026-12-21): Sam in Houston set Tuesday After Work +
+  Bodyweight Only and got no session at all. `centuryEligibleDow` only asked
+  "is a session available", so the bodyweight evening was picked as a century
+  day, the RDJ 35-min host priced to zero lifts, and the day rendered as rest
+  — with no bar for the hundred anyway. Eligibility now requires a session
+  whose preset has `pullup_bar` (`centurySessionHasBar`), and `centuryHostFor`
+  rides the other session when the preferred host has no bar but it does.
+  Lunch equipment also gained the travel presets (Bodyweight Only, Hotel Gym)
+  — it previously offered only YMCA / Mom and Dad's. Verified: syntax gate,
+  render-smoke 473 → 483 (bodyweight Tuesday generates lifts, mixed
+  lunch-bar/bodyweight-evening hosts at lunch, lunch travel buttons render),
+  case-study full run PASS.
+
 - Cue presentation (2026-08-05): the "Feel it" line and the collapsible
   "Technique tip" were merged into ONE always-visible bulleted block
   (`cueBlockHTML` / `cueBullets`), per Sam — "bullet points for feel cues rather

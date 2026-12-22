@@ -2833,10 +2833,10 @@ function weekDateForDow(dow){
 // "No pull-up bar today" (2026-08-19, Sam: "let's make it so I can say I don't
 // have a pull up bar available today to do the century"). A real gap this
 // closes: century ELIGIBILITY has only ever asked "is a session available that
-// day", never "does that session have a bar" — none of the equipment presets
-// without pullup_bar (hotel_gym, bodyweight) were ever excluded either, so a
-// travel day could already have been scheduling 100 pull-ups with nothing to
-// hang from. Keyed by DATE, not day-of-week, because it's a one-off statement
+// day", never "does that session have a bar". The preset half of that gap
+// (hotel_gym / bodyweight days scheduling 100 pull-ups with nothing to hang
+// from) was closed 2026-12-21 in centuryEligibleDow; this flag covers the
+// other half, a bar-equipped place where the bar is unavailable today. Keyed by DATE, not day-of-week, because it's a one-off statement
 // about today, not a recurring preference — a flag that silently reapplied
 // itself next week would be its own kind of bug (see the Century's own
 // "offSession" flag for the same one-off-vs-recurring distinction).
@@ -2856,11 +2856,29 @@ function equipForDow(equipmentKey,dow){
   const eq=(EQUIPMENT_PRESETS[equipmentKey]||EQUIPMENT_PRESETS.ymca).equipment||[];
   return noBarToday(dow===undefined?todayDow():dow)?eq.filter(q=>q!=='pullup_bar'):eq;
 }
+// Which equipment preset a given session on a given day runs at, and whether
+// that preset actually has a pull-up bar. The century is 100 pull-ups: a day
+// whose only session is Bodyweight Only / Hotel Gym has nothing to hang from,
+// so it can never host one. Before this check (2026-12-21) eligibility only
+// asked "is a session available", so a travel Tuesday set to After Work +
+// Bodyweight Only was picked as a century day, the RDJ 35-min evening hosting
+// it priced out to zero lifts, and the day rendered as rest — Sam planned a
+// bodyweight workout and got nothing at all.
+function centurySessionEquipKey(av,dow,which){
+  const d=(av||{})[dow]||{};
+  if(which==='lunch')return d.lunchEquipment||'ymca';
+  return(dow===0||dow===6)?(d.equipment||'ymca'):(d.eve?.equipment||'ymca');
+}
+function centurySessionHasBar(av,dow,which){
+  return equipForDow(centurySessionEquipKey(av,dow,which),dow).includes('pullup_bar');
+}
 function centuryEligibleDow(av,dow){
   if(noBarToday(dow))return false;
   if(latCareOn(weekDateForDow(dow)))return false;
   const d=av[dow]||{};
-  return(dow===0||dow===6)?!!d.on:(d.lunch!==false||!!d.eve?.on);
+  const sessions=(dow===0||dow===6)?(d.on?['eve']:[])
+    :[...(d.lunch!==false?['lunch']:[]),...(d.eve?.on?['eve']:[])];
+  return sessions.some(which=>centurySessionHasBar(av,dow,which));
 }
 // Measured minutes a century actually takes — the whole point of timing it.
 // The prescription (100 reps) never moves, so the two things that DO move are
@@ -3002,8 +3020,14 @@ function centuryHostFor(dow,av){
     // lives there. Computed, never stored: cfg.centuryWhen is untouched, so
     // turning RDJ off restores his pick. Eve-only days still host on the
     // evening and that session is century-only (see eveningLifts).
-    if(rdj35On())return'lunch';
-    return S.cfg?.centuryWhen==='lunch'?'lunch':'eve';
+    const preferred=rdj35On()?'lunch':(S.cfg?.centuryWhen==='lunch'?'lunch':'eve');
+    // A bar beats the preference: if the preferred session has no pull-up bar
+    // (Bodyweight Only / Hotel Gym) but the other one does, the hundred rides
+    // the session that can actually hold it instead of vanishing or eating a
+    // session that cannot perform it.
+    if(centurySessionHasBar(av,dow,preferred))return preferred;
+    const other=preferred==='lunch'?'eve':'lunch';
+    return centurySessionHasBar(av,dow,other)?other:preferred;
   }
   if(hasLunch)return'lunch';
   if(hasEve)return'eve';
@@ -10128,7 +10152,7 @@ function renderAvailGrid(av,inSetup){
       ${lunchOn?`<div class='plan-eve-opts'>
         <div style='font-size:12px;color:var(--txt);font-weight:600;margin-bottom:8px'>Lunch Equipment:</div>
         <div style='display:flex;gap:4px;flex-wrap:wrap'>
-          ${['ymca','moms_and_dads'].map(key=>`<button class='btn btn-sm ${lunchEquipment===key?'btn-p':'btn-g'}' data-action='set-lunch-equipment' data-dow='${dow}' data-val='${key}' style='flex:1;min-width:120px;font-size:11px'>${EQUIPMENT_PRESETS[key].name}</button>`).join('')}
+          ${['ymca','moms_and_dads','bodyweight','hotel_gym'].map(key=>`<button class='btn btn-sm ${lunchEquipment===key?'btn-p':'btn-g'}' data-action='set-lunch-equipment' data-dow='${dow}' data-val='${key}' style='flex:1;min-width:120px;font-size:11px'>${EQUIPMENT_PRESETS[key].name}</button>`).join('')}
         </div>
       </div>`:''}
       ${eveOn?`<div class='plan-eve-opts'>

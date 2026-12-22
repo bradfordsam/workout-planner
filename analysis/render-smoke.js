@@ -736,6 +736,44 @@ console.log('  auto blocks');
   S.program=savedProgram;S.logs=savedLogs;S.program.week[3]=savedWeek;S.henry=null;S.henryOpen=false;
   Object.assign(S.cfg,JSON.parse(savedCfg));
 })();
+// ─── Century needs a bar (2026-12-21) ───
+// Sam in Houston set Tuesday After Work + Bodyweight Only and got NO session:
+// the day was picked as a century day, the RDJ evening hosting 100 pull-ups
+// priced to zero lifts, and there was no bar to do them on anyway. A day whose
+// sessions have no pull-up bar is never a century day, and the bodyweight
+// evening must generate lifts. Lunch must also offer the travel presets.
+(function(){
+  const savedWeekPlan=S.weekPlan,savedProgram2=S.program,savedLogs2=S.logs;
+  const av={};
+  for(let d=1;d<=5;d++)av[d]={lunch:false,eve:{on:false,mins:60,loc:'ymca',equipment:'ymca'}};
+  av[6]={on:false,mins:60,loc:'ymca',equipment:'ymca'};
+  av[0]={on:false,mins:60,loc:'ymca',equipment:'ymca'};
+  av[2].eve={on:true,mins:35,loc:'bodyweight',equipment:'bodyweight'};
+  S.weekPlan={weekOf:'2026-01-05',availability:av,calGoal:null};
+  S.logs=[];S.program=null;
+  ok(call('centuryEligibleDow(S.weekPlan.availability,2)','century elig bw')===false,
+     'bodyweight-only Tuesday is not century-eligible (no bar)');
+  ok(!call('centuryDows(S.weekPlan.availability)','century dows bw').includes(2),
+     'centuryDows excludes the bodyweight-only day');
+  const prog=call('genProgram(S.cfg,S.weekPlan.availability,S.logs)','genProgram bw tue');
+  const tue=prog&&prog.week.find(d=>d.dow===2);
+  ok(!!tue&&!tue.rest&&(tue.exercises||[]).length>0,
+     'bodyweight Tuesday evening generates lifts instead of rest');
+  // A bar on the other session still hosts: lunch YMCA + evening bodyweight.
+  av[2].lunch=true;av[2].lunchEquipment='ymca';
+  ok(call('centuryEligibleDow(S.weekPlan.availability,2)','century elig mixed')===true,
+     'lunch-with-bar + bodyweight evening stays century-eligible');
+  ok(call('centuryHostFor(2,S.weekPlan.availability)','century host mixed')==='lunch',
+     'century host rides the session with the bar');
+  // Lunch equipment offers the travel presets (evenings off, so any
+  // bodyweight/hotel button in the Plan render is a lunch button).
+  for(let d=1;d<=5;d++){av[d].lunch=true;av[d].lunchEquipment='ymca';av[d].eve.on=false;}
+  const plan=call('renderPlan()','renderPlan lunch travel');
+  if(plan!==null){clean(plan,'renderPlan lunch travel');
+    ok(plan.includes("data-action='set-lunch-equipment'")&&plan.includes("data-val='bodyweight'")&&plan.includes("data-val='hotel_gym'"),
+       'lunch equipment offers Bodyweight Only and Hotel Gym');}
+  S.weekPlan=savedWeekPlan;S.program=savedProgram2;S.logs=savedLogs2;
+})();
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 

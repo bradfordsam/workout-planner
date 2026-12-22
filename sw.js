@@ -1,6 +1,6 @@
 // Service Worker for Workout Planner PWA
 // Bump this version whenever you want to force a refresh of cached files
-const CACHE_NAME = 'workout-planner-v115';
+const CACHE_NAME = 'workout-planner-v116';
 const urlsToCache = [
   './',
   './index.html',
