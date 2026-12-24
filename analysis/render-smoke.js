@@ -774,6 +774,19 @@ console.log('  auto blocks');
        'lunch equipment offers Bodyweight Only and Hotel Gym');}
   S.weekPlan=savedWeekPlan;S.program=savedProgram2;S.logs=savedLogs2;
 })();
+// ─── Movement demos ───
+// Skipped under SMOKE_FILE: a baseline from before the feature has no demoBtn.
+if(!process.env.SMOKE_FILE){
+ok(call("demoBtn(exById('floor_press'))",'demo mapped').includes("data-action='demo'"),'a mapped exercise gets a demo button');
+ok(call("demoBtn(exById('battle_ropes'))+demoBtn(null)",'demo unmapped')==='','an unmapped exercise gets no demo button');
+(function(){
+  const w=call("(function(){const d=S.program.week.find(x=>x&&!x.rest&&x.exercises&&x.exercises.length);const keep=S.active;S.active=null;startWorkout(d,'eve');const e=S.active.exercises;e[0]={...e[0],...exById('floor_press')};delete e[0].pairId;S.active.exIdx=0;const h=renderWorkout();S.active=keep;return h;})()",'renderWorkout demo');
+  clean(w,'renderWorkout with a demo button');
+  ok(typeof w==='string'&&w.includes("data-action='demo' data-id='floor_press'"),'the workout screen offers the demo');
+})();
+  const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'demo-vendor.js'),'--check'],{encoding:'utf8'});
+  ok(r.status===0,'demo-vendor --check: '+(r.stdout+r.stderr).trim());
+}
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 

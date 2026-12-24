@@ -38,6 +38,9 @@ JSON config fails to parse: check for a UTF-8 BOM first.
 
 ## Traps
 
+- **Every `EX` id needs an entry in `analysis/demo-map.json`** (mapped clip, or a reason it has none), or gate 2
+  fails. Watch the clip before mapping; never map on the name. Then run `node analysis/demo-vendor.js <clone>`.
+- `demos/` stays out of `sw.js` `urlsToCache`: it is 50 MB, loaded per tap.
 - **EX order is load-bearing.** `pickEx` breaks ties by array order, so in a low-frequency slot only
   the first matching movement ever lands. A movement added lower is dead code. Simulate after adding.
 - `pyramid`, Cindy, EMOM, Combat Test and Henry are never scheduled by the generator. Century and

@@ -2840,3 +2840,11 @@ inside a template literal is invisible to the syntax check.
   `elevated_plank_hold`, `hollow_hold_pulses`, `v_sit_up` (`bicycle_crunch`
   already existed). Reaches auto-generation as one `lunchOK` finisher
   (`needsEquip:'dumbbells'`, 12 min) next to Brace Circuit.
+- **Movement demo popup (2026-12-23, muse-inbox #35)** — `demoBtn(ex)` shows only for ids in `DEMO_CLIPS`; the tap
+  imports `demos/popup.js`, which imports the TalktoFit player (three.js bundled) and the clip. Male body only,
+  MIT, pinned commit in `analysis/demo-map.json`. 124 of 243 mapped after watching every candidate clip; entries
+  starting `near:` show the right movement with a setup or tempo that contradicts the cue, so they stay off.
+  The popup is its own `<dialog>` on `body`, not in `#modal-root`, because `render()` rewrites that and would kill
+  the canvas. Everything in `demos/` is cache-first in `DEMO_CACHE`, which survives app version bumps so viewed
+  demos work offline at the gym; code changes reach the phone through `DEMO_V` in the URL. Clips show full range, deeper than Sam's shoulder stops in places: hence the
+  follow-the-cues line. MoveKit media is off limits (licence).

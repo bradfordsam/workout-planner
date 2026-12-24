@@ -101,6 +101,9 @@ body{
 .ex-name{font-size:22px;font-weight:800;margin-bottom:6px;line-height:1.2}
 .m-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
 .cue-btn{font-size:13px;color:var(--acc);background:none;border:none;cursor:pointer;padding:0;margin-bottom:10px;display:flex;align-items:center;gap:4px}
+/* 44px of tap area without adding height to the rows it sits in */
+.demo-btn{position:relative;margin-bottom:0;font-weight:700}
+.demo-btn::after{content:'';position:absolute;inset:-13px -12px}
 .cue-txt{font-size:13px;color:var(--mut);line-height:1.6;background:var(--surf2);padding:12px;border-radius:10px;margin-bottom:12px;display:none}
 .cue-txt.open{display:block}
 .wu-box{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:14px;margin-bottom:14px}
@@ -1408,6 +1411,18 @@ function cueBlockHTML(ex,color){
     ${feel?row(`<strong style='color:${c}'>Feel it:</strong> ${feel}`,'🎯'):''}
     ${bullets.map(b=>row(b)).join('')}
   </div>`;
+}
+
+// ─── MOVEMENT DEMOS ───
+// EX id -> clip in demos/. Written by analysis/demo-vendor.js from demo-map.json; do not hand-edit. An exercise
+// that is not here has no demo button, on purpose: a wrong movement is worse than none. DEMO_V is the content
+// hash of the demo code (demo-vendor.js --stamp after editing demos/popup.js). Everything else
+// (popup, player, motion files) loads on the first tap.
+const DEMO_CLIPS={"floor_press":"floor-press","bench":"barbell-bench-press","incline_db":"dumbbell-incline-bench-press","incline_machine_press":"incline-machine-chest-press","flat_db_press":"dumbbell-bench-press","machine_press":"machine-chest-press","pushups_w":"push-up","feet_elev_pushup":"decline-push-up","plyo_pushup":"plyometric-push-up-test","cable_fly":"cable-pec-fly","db_fly":"dumbbell-chest-fly","pec_deck":"machine-pec-fly","scap_pullups":"scapular-pull-up","pullups":"pull-ups","chinups":"chin-ups","parallel_pullup":"neutral-grip-pull-up","weighted_pullups":"weighted-pull-ups","lat_pulldown":"lat-pulldown","inverted_row":"inverted-row","bb_row":"barbell-bent-over-row-overhand","db_row":"dumbbell-single-arm-row","cable_row":"machine-seated-cable-row","straight_pull":"straight-arm-lat-pulldown","face_pulls":"machine-face-pulls","rev_fly":"dumbbell-rear-delt-fly","pec_deck_rev_fly":"reverse-pec-deck","bb_shrug":"barbell-shrug","farmers_carry":"dumbbell-farmer-carry","ohp":"barbell-overhead-press","seated_db_press":"dumbbell-seated-overhead-press","db_push_press":"dumbbell-push-press","arnold_press":"arnold-press","seated_bb_military_press":"seated-barbell-military-press","cable_lateral":"leaning-cable-lateral-raise","ezbar_upright_row":"ez-bar-upright-row","db_curl":"dumbbell-curl","hammer_curl":"dumbbell-hammer-curl","cable_curl":"cable-bar-curl","incline_curl":"dumbbell-incline-curl","bayesian_curl":"bayesian-curl","reverse_curl":"reverse-grip-barbell-curl","zottman_curl":"zottman-curl","pushdown":"cable-bar-pushdown","db_overhead_ext":"dumbbell-seated-overhead-tricep-extension","skull_crushers":"dumbbell-skullcrusher","diamond_pu":"diamond-push-ups","ezbar_skull":"ez-bar-skullcrusher","tricep_dips":"parralel-bar-dips","squat":"barbell-squat","bulgarian":"dumbbell-bulgarian-split-squat","goblet":"dumbbell-goblet-squat","front_rack_db_squat":"dumbbell-front-squat","heels_elev_front_squat":"heel-elevated-dumbbell-front-squat","leg_press":"machine-leg-press","sl_leg_press":"machine-45-degree-single-leg-press","step_ups":"dumbbell-step-up-low","reverse_lunge":"dumbbell-reverse-lunge","walking_lunge":"dumbbell-walking-lunges","forward_lunge":"forward-lunge","sumo_squat":"dumbbell-sumo-squat","cossack_squat":"cossack-squat","rdl":"barbell-romanian-deadlift","db_rdl":"hip-hinge-speed-romanian-deadlift","trap_bar_dl":"trap-bar-deadlift","hip_thrust":"barbell-hip-thrust","single_rdl":"single-leg-dumbbell-romanian-deadlift","back_ext":"machine-45-degree-back-extension","leg_ext":"machine-leg-extension","seated_leg_curl":"seated-leg-curl","leg_curl":"lying-leg-curl","nordic_curl":"nordic-hamstring-curl","heavy_box_squat":"barbell-box-squats","heavy_trap_bar":"trap-bar-deadlift","heavy_rdl":"barbell-romanian-deadlift","heavy_split_squat":"dumbbell-bulgarian-split-squat","snap_down":"snap-down-landing","db_swing":"kettlebell-swing","iso_split_squat":"split-squat-isometric-hold","wall_sit":"wall-sit","calf_raise":"standing-calf-raise-machine","tib_raise":"tibialis-raise","hip_abduct":"machine-hip-abduction","glute_bridge_2leg":"glute-bridge","glute_bridge":"single-leg-glute-bridge","pallof":"cable-pallof-press","woodchop":"standing-cable-chop","sa_cable_row":"cable-single-arm-neutral-grip-row","dead_bug":"dead-bug","russian_twist":"bodyweight-russian-twist","bicycle_crunch":"bicycle-crunches","db_dead_bug":"dead-bug-weighted","sit_press_up":"press-sit-up","crunches":"crunches","situps":"sit-up","hanging_leg_raise":"hanging-leg-raise","body_v":"v-up","cable_crunch":"kneeling-cable-crunch","dip_bar_leg_lifts":"dip-bar-knee-raise","leg_lifts_lying":"lying-straight-leg-raise","dragon_flag_full":"bench-dragon-flag","fire_hydrant":"fire-hydrants","copenhagen_plank":"copenhagen-plank","burpees":"burpee","v_sit_up":"v-up","mountain_climbers":"mountain-climber","jump_squats":"jump-squats","lateral_bounds":"skater-bound","bear_crawl":"bear-crawl","archer_pushup":"archer-push-up","pistol_squat":"pistol-squat","pike_pushup":"pike-push-up","hands_elevated_pushup":"incline-push-up","broad_jump":"broad-jump","skater_jumps":"skater-bound","japap_jumps":"vertical-jump","pogo_hops":"pogo-hops","soleus_raises":"calf-raise-seated","burpee_to_jump":"burpee","kb_swings_circuit":"kettlebell-swing","cal_row":"rowing-machine-steady-state","cal_bike":"assault-bike","thrusters":"dumbbell-thruster","man_makers":"man-maker","arm_circles":"arm-circles-front-back"};
+const DEMO_V='49f8b298';
+function demoBtn(ex){
+  if(!ex||!DEMO_CLIPS[ex.id])return'';
+  return`<button class='cue-btn demo-btn' data-action='demo' data-id='${ex.id}'><svg width='18' height='18' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM10.6219 8.41459C10.5562 8.37078 10.479 8.34741 10.4 8.34741C10.1791 8.34741 10 8.52649 10 8.74741V15.2526C10 15.3316 10.0234 15.4088 10.0672 15.4745C10.1897 15.6583 10.4381 15.708 10.6219 15.5854L15.5008 12.3328C15.5447 12.3035 15.5824 12.2658 15.6117 12.2219C15.7343 12.0381 15.6846 11.7897 15.5008 11.6672L10.6219 8.41459Z'/></svg>Demo</button>`;
 }
 
 // ─── LAST-SET INTENSITY TECHNIQUES ───
@@ -11129,7 +11144,7 @@ function pairPartnerHTML(pIdx,swapHTML=''){
     <div style='display:flex;align-items:center;gap:8px;margin-bottom:2px'>
       <span style='font-size:12px;font-weight:800;letter-spacing:1px;color:${mcolor}'>${ex.pairId}2</span>
       <span style='font-size:17px;font-weight:800'>${ex.name}</span>
-      <button class='cue-btn' data-action='toggle-swap' data-idx='${pIdx}' style='margin-bottom:0;margin-left:auto;color:var(--mut)'>↕ Swap</button>
+      <span style='display:flex;gap:22px;margin-left:auto;flex-shrink:0'>${demoBtn(ex)}<button class='cue-btn' data-action='toggle-swap' data-idx='${pIdx}' style='margin-bottom:0;color:var(--mut)'>↕ Swap</button></span>
     </div>
     <div style='font-size:12px;color:var(--mut);margin-bottom:8px'>${MNAME[ex.muscle]||ex.muscle} · ${target} · ${basis}</div>
     ${swapHTML}
@@ -11567,6 +11582,7 @@ function renderWorkout(){
       ${SETUP_ROW(ex)}
       ${handleFor(ex)&&(EQUIPMENT_PRESETS[S.active.equipmentKey||'ymca']?.equipment||[]).includes('cables')?`<div style='font-size:12px;color:var(--txt-dim);line-height:1.5;margin:0 0 10px;padding:6px 10px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.2);border-radius:8px'>🔗 <strong style='color:var(--acc)'>Attachment:</strong> ${handleFor(ex)}</div>`:''}
       <div style='display:flex;gap:8px;align-items:center;margin-bottom:10px'>
+        ${demoBtn(ex)}
         <button class='cue-btn' data-action='toggle-swap' style='margin-bottom:0;margin-left:auto;color:var(--mut)'>↕ Swap</button>
       </div>
       ${ex.isoHoldSecs?`<button class='btn btn-g btn-sm' data-action='start-iso-hold' data-secs='${ex.isoHoldSecs}' style='margin-bottom:10px;width:100%'>⏱ Start ${ex.isoHoldSecs}s mid-position hold</button>`:''}
@@ -11599,6 +11615,7 @@ function renderWorkout(){
       </div>
       <div style='display:flex;gap:6px;flex-wrap:wrap'>
         <button class='cue-btn' data-action='toggle-cue' data-id='next-cue-${nxI}' style='margin-bottom:6px'>💡 Preview cues</button>
+        ${demoBtn(nx)?`<span style='margin:0 10px 6px'>${demoBtn(nx)}</span>`:''}
         <button class='cue-btn' data-action='toggle-swap' data-idx='${nxI}' style='margin-bottom:6px;color:var(--mut)'>↕ Swap${nxP>=0?` ${nx.pairId}1`:''}</button>
         ${nxP>=0?`<button class='cue-btn' data-action='toggle-swap' data-idx='${nxP}' style='margin-bottom:6px;color:var(--mut)'>↕ Swap ${nx.pairId}2</button>`:''}
       </div>
@@ -11637,7 +11654,7 @@ function renderReviewWorkout(){
       ${swapPanelHTML(S.reviewWorkout,idx,!!src.isLunch)}
       <div class='ex-name'>${ex.name}</div>
       <div style='font-size:13px;color:var(--mut);margin-bottom:8px'>${ex.sets} sets × ${ex.rMin}–${ex.rMax} ${ex.isTimed?'seconds':'reps'}</div>
-      <button class='cue-btn' data-action='toggle-cue' data-id='review-cue-${idx}'>💡 Cues</button>
+      <div style='display:flex;gap:24px;align-items:center;margin-bottom:10px'><button class='cue-btn' data-action='toggle-cue' data-id='review-cue-${idx}' style='margin-bottom:0'>💡 Cues</button>${demoBtn(ex)}</div>
       <div class='cue-txt' id='review-cue-${idx}' style='padding:0;background:none'>${cueBlockHTML(ex,mcolor)||'No technique notes available.'}${setupFor(ex)?`<div style='color:var(--acc);margin-top:8px'>🏗️ <strong>Set up on:</strong> ${setupFor(ex)}</div>`:''}${handleFor(ex)?`<div style='color:var(--acc);margin-top:8px'>🔗 <strong>Attachment:</strong> ${handleFor(ex)}</div>`:''}</div>
     </div>`;
   }).join('');
@@ -14870,6 +14887,19 @@ document.addEventListener('click',e=>{
       ctx.exercises[idx]={...newEx,sets:old.sets,sessionMins:old.sessionMins,done:[],isFirst:old.isFirst,pairId:old.pairId,pairPos:old.pairPos,isMakeup:old.isMakeup,makeupFrom:old.makeupFrom};
       ctx.swapMode=null;ctx.swapSearch=false;ctx.swapQuery='';save();render();
     }
+    return;
+  }
+  if(a==='demo'){
+    const ex=exById(btn.dataset.id),clip=DEMO_CLIPS[btn.dataset.id];if(!ex||!clip)return;
+    const color=MCOL[ex.muscle]||'var(--acc)';
+    const label=btn.lastChild;label.textContent='Loading…';
+    // The second URL is for browsers that remember a failed import until the page reloads.
+    const src='./demos/popup.js?v='+DEMO_V;
+    import(src).catch(()=>import(src+'&r='+Date.now())).then(m=>{
+      label.textContent='Demo';
+      // Re-rendered while loading (a set logged, a rest started): do not open over what came next.
+      if(btn.isConnected&&!document.getElementById('rest-ov').classList.contains('on'))m.openDemo({clip,name:ex.name,color,cueHTML:cueBlockHTML(ex,color)});
+    }).catch(err=>{console.warn('demo',err);label.textContent='Demo did not load, tap to retry';});
     return;
   }
   if(a==='toggle-cue'){
