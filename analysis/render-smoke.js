@@ -774,6 +774,40 @@ console.log('  auto blocks');
        'lunch equipment offers Bodyweight Only and Hotel Gym');}
   S.weekPlan=savedWeekPlan;S.program=savedProgram2;S.logs=savedLogs2;
 })();
+// ─── Century: Damon method (muse-inbox #52) ───
+// 100 reps, any set sizes, set count is the score, nothing prescribed.
+(function(){
+  const saved={logs:S.logs,century:S.century,view:S.view};
+  const mk=(d,reps,extra)=>Object.assign({id:'C'+d,date:new Date(d+'T12:00:00').toISOString(),century:true,isCardio:true,timedMins:0,
+    exercises:[{id:'pullup_century',muscle:'back',sets:reps.map(n=>({weight:0,reps:n}))}]},extra||{});
+  S.logs=[mk('2026-01-01',[10,10,10,10,10,10,10,10,10,10])];S.century=null;
+  const est=call('centuryEstimate()','century estimate');
+  ok(est.sets===10,'estimate follows his own full centuries, got '+est.sets);
+  const full=(d,n)=>mk(d,Array.from({length:n},(_,i)=>Math.floor(100/n)+(i<100%n?1:0)));
+  S.logs=[14,13,6,12,11].map((n,i)=>full('2026-01-0'+(i+1),n));
+  ok(call('centuryEstimate().sets','est median')===12,'estimate takes a true median of unsorted history');
+  S.logs=[mk('2026-01-01',[10])];
+  ok(call('centuryEstimate().sets','est from best')===13,'best 10, no full century: estimate 13 sets');
+  const reps=[10,9,9,8,8,8,7,7,7,6,6,6,5,4];
+  ok(reps.reduce((a,n)=>a+n,0)===100,'test reps sum to 100');
+  const today=get('todayStr()');
+  S.century={date:today,sets:reps.slice(0,5),startedAt:null,touchedAt:null};
+  const card=call('centuryHTML()','century card');
+  clean(card,'century card mid-session');
+  ok(card.includes('As few sets as you can')&&card.includes('Estimate for planning only'),'card: goal + labeled estimate');
+  ok(!/sets of \d|half (your|of)|half-max|to failure/i.test(card),'card prescribes no set size');
+  ok(!/odyssey/i.test(card)&&card.includes('Jason Walsh'),'card credits Walsh, not The Odyssey');
+  ok(card.includes('Next rest: '+get('centuryFiller(5)').n),'filler shows after set 5');
+  ok(get('centuryFiller(37).n')===get('DAILY_SPINE_MINIMUMS[36%DAILY_SPINE_MINIMUMS.length].n'),'filler cycles past any set count');
+  S.century={date:today,sets:reps,startedAt:null,touchedAt:null};
+  ok(!call('centuryHTML()','century card at 100').includes('Next rest'),'no filler once at 100');
+  S.logs=[mk('2026-01-03',reps)];S.century=null;
+  const st=call('centuryStats()','century stats');
+  ok(st.lastFullSets===14&&st.fewestSets===14,'14 variable sets summing to 100 score 14');
+  S.logs.push(mk('2026-01-04',[20,20]),mk('2026-01-05',[50,50],{estimated:true}));
+  ok(call('centuryStats().fewestSets','score guard')===14,'partials and estimates never score');
+  S.logs=saved.logs;S.century=saved.century;S.view=saved.view;
+})();
 // ─── Movement demos ───
 // Skipped under SMOKE_FILE: a baseline from before the feature has no demoBtn.
 if(!process.env.SMOKE_FILE){

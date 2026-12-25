@@ -2766,7 +2766,7 @@ function dailyMaxHTML(ex){
 // rewritten, and no week needs a new plan.
 //
 // Two things keep it from being a recovery hole:
-//  1) Every set ends 2+ reps SHORT of failure. Stimulus and fatigue both scale
+//  1) This app's own rule (not part of the published method): sets end short of failure. Stimulus and fatigue both scale
 //     with proximity to failure, so submaximal accumulation buys a lot of reps
 //     cheaply — which is why this can run 3×/week for months instead of
 //     wrecking the elbows and shoulders. It's also why century reps are
@@ -2795,7 +2795,7 @@ const PULLUP_CENTURY={target:100,maxDays:3,restCap:180};
 //
 // The rate itself: a pull-up working set in EX runs 4–8 reps, so 100 reps is
 // ~16.7 nominal sets. They are deliberately submaximal (the pacing prescription
-// is sets of half his best, so most reps sit many short of failure), which is
+// assumes sets stop short of failure), which is
 // why they don't bill at face value — but the discount was 3/16.7 ≈ 0.18, i.e.
 // a century set counted as under a fifth of a hard set. That is too steep for
 // work that produces real elbow, grip and lat fatigue and, three times a week,
@@ -2902,18 +2902,17 @@ function centuryEligibleDow(av,dow){
 // last 5 timed sessions (median, not mean, so one interrupted session doesn't
 // skew the budget), falling back to 20 min until there's data.
 // Until there's a measured session, budget the century at what the PRESCRIBED
-// pacing actually costs (centurySetPlan) rather than at a round guess. The old
-// flat 20 was invented before there was a pacing prescription to derive it
-// from; now that the card tells him sets of N with a fixed rest, the honest
-// budget is the arithmetic of that instruction. It also self-scales for free —
-// as his best set climbs, the plan gets shorter and so does the reservation.
+// pacing actually costs (centuryEstimate) rather than at a round guess. The old
+// flat 20 was invented before there was anything to derive it from; the
+// budget is now centuryEstimate's arithmetic (an estimate, not a prescription).
+// It self-scales: as his set counts fall, so does the reservation.
 // Capped at the same ceiling the MEASURED path uses. The derived plan can exceed
-// a whole lunch at a low `best`: half of 5 is a set of 3, which needs 33 sets and
-// prices at 47 minutes — more than the box, so the ledger would go negative and
+// a whole lunch at a low `best`: a best of 5 estimates 34 sets, which
+// prices at about 100 minutes — more than the box, so the ledger would go negative and
 // report negative slack. The cap doesn't make the century shorter, it stops an
 // unmeasured ESTIMATE from claiming more than a lunch can contain; once there are
 // real timings, centuryMins() uses those instead.
-function centuryDefaultMins(){return Math.min(CENTURY_MAX_BUDGET_MINS,centurySetPlan().mins);}
+function centuryDefaultMins(){return Math.min(CENTURY_MAX_BUDGET_MINS,centuryEstimate().mins);}
 // A PARTIAL century must never make the budget SMALLER. The card deliberately
 // offers "log N reps & stop here", so a short session is a normal outcome —
 // and 26 reps in 18 minutes is evidence the century runs SLOWER than the
@@ -3124,12 +3123,11 @@ function centuryDows(av){
 }
 function centuryLogs(){return (S.logs||[]).filter(l=>l&&l.century);}
 // Progress readout: the target is fixed, so the numbers worth showing are how
-// many sets it took and the best single set — exactly the two that moved over
-// Damon's 3 months (10 sets → 3, and 30 unbroken by the end).
+// many sets it took (the score to beat) and the best single set.
 // `best` is deliberately a ROLLING window, not an all-time record. Everything
-// downstream sizes a prescription from it — centurySetPlan picks sets at half of
-// it, pyramidPeak sets the ladder's top rung two reps under it — and a
-// prescription has to track current form in BOTH directions. An all-time best
+// downstream reads it — centuryEstimate guesses a set count from it, pyramidPeak
+// sets the ladder's top rung two reps under it — and both have to track current
+// form in BOTH directions. An all-time best
 // can only ever ratchet up, so after an illness or a layoff it would keep
 // prescribing sets he can't hold. Eight centuries is roughly three weeks at the
 // protocol's 3×/week cadence. `bestEver` stays available for the trend line,
@@ -3148,18 +3146,22 @@ function centuryStats(){
   // knows the rep TOTAL but not how it was broken up, so it stores an even
   // split — and an even split of 100 is a fiction that would otherwise register
   // as a monstrous unbroken set. That matters more than it looks: `best` sizes
-  // centurySetPlan's set size AND pyramidPeak, so one fake 100 would prescribe
-  // sets of 50 and a peak-10 ladder off a number he never actually hit.
+  // centuryEstimate AND pyramidPeak, so one fake 100 would estimate
+  // two sets and a peak-10 ladder off a number he never actually hit.
   const maxOf=(ls)=>{let b=0;ls.filter(l=>!l.estimated).forEach(l=>setsOf(l).forEach(s=>{if(s.reps>b)b=s.reps;}));return b;};
   const best=maxOf(logs.slice(-CENTURY_BEST_WINDOW));
   const last=logs[logs.length-1];
   const mon=thisMonday(),end=addDays(mon,7);
+  // The SCORE is the set count of a finished, honestly logged hundred. Partials
+  // and "already done" even splits have no real set count, so they never score.
+  const full=logs.filter(l=>!l.estimated&&centuryRepsOf(l)>=PULLUP_CENTURY.target).map(l=>setsOf(l).length);
   return{
+    fullSets:full,
+    fewestSets:full.length?Math.min(...full):0,
+    lastFullSets:full.length?full[full.length-1]:0,
     total:logs.length,
     best,
     bestEver:maxOf(logs),
-    firstSets:logs.length?setsOf(logs[0]).length:0,
-    lastSets:last?setsOf(last).length:0,
     lastReps:last?setsOf(last).reduce((a,s)=>a+s.reps,0):0,
     thisWeek:logs.filter(l=>logDay(l.date)>=mon&&logDay(l.date)<end).length,
     // Only genuinely TIMED sessions count — see the note on centuryMins about
@@ -3205,7 +3207,7 @@ function flushStaleCentury(){
       ?Math.max(1,Math.round((new Date(c.touchedAt).getTime()-new Date(c.startedAt).getTime())/60000)):0;
     S.logs.push({
       id:Date.now().toString(),date:when,
-      dayName:`Pull-up Century · ${sets.reduce((a,n)=>a+n,0)} reps`,
+      dayName:`Pull-up Century · ${sets.reduce((a,n)=>a+n,0)} reps in ${sets.length} sets`,
       isCardio:true,century:true,
       duration:timedMins||Math.max(10,Math.round(sets.length*2)),
       timedMins,
@@ -3222,117 +3224,35 @@ function flushStaleCentury(){
 function centuryRepsOf(l){
   return (l.exercises?.[0]?.sets||[]).filter(s=>s&&s.reps>0).reduce((a,s)=>a+s.reps,0);
 }
-// ── HOW TO PACE THE CENTURY (2026-08-03) ──
-// Sam asked how long to rest between sets. The card used to say "rest as long
-// as you need", which is correct advice for a standalone century and wrong
-// advice for one inside a 40-minute lunch — and the lunch that ran 43 minutes
-// with only 26 of the 100 reps done is what that answer costs.
-//
-// The governing constraint is that every set ends 2+ reps short of failure
-// (see PULLUP_CENTURY). Deliberately submaximal sets don't need long rests:
-// the 2–3 minute recommendation people quote comes from work on maximising
-// performance in HARD sets (e.g. Schoenfeld et al. 2016, J Strength Cond Res,
-// where 3 min beat 1 min for strength and hypertrophy in trained lifters) —
-// that's a study of sets taken near failure, which is exactly what this
-// protocol is built to avoid. Rest long enough here and you aren't being
-// careful, you're just adding minutes.
-//
-// So the set SIZE is what gets prescribed, and the rest follows from it: take
-// roughly half your best unbroken set. At half of max you are ~10 reps from
-// failure on rep one and still several reps clear on the last, so 60–75s
-// returns you to fresh. It is also self-scaling in the same way the fixed
-// 100-rep target is (see the consistency-over-optimization note in CLAUDE.md):
-// as `best` climbs, the sets get bigger and the session gets shorter, and the
-// prescription itself never needs rewriting.
-//
-// ── WHERE THE PROGRESSION COMES FROM (2026-08-05) ──
-// Sam: "Is there natural progression for reps in a set for the century pull ups
-// or should my first set on those be to failure every time?"
-//
-// No — and the question exposed a hole. The answer to the second half is a flat
-// no: a first set to failure poisons the other 90 reps (grip and elbows are the
-// binding constraint here, not the lats), and taking the one set that matters
-// most to failure three times a week is how a protocol designed to run for
-// months turns into six weeks and a cranky elbow. Reps within a session stay
-// CONSTANT — sets of N, not a descending ladder. A ladder that falls away set
-// after set is not fatigue management, it is evidence set one was too close to
-// failure.
-//
-// But then nothing ever moved `best`. Every set is submaximal by design, so the
-// maximum set in the log could only creep up by accident — and the entire
-// prescription is sized off `best`. Self-scaling that has no input isn't
-// self-scaling. So the progression is an EXPLICIT, SCHEDULED test: on every
-// fourth century the first set is a genuine max-effort unbroken set, and that
-// one number re-anchors the set size, the session length and the Pyramid's peak
-// for the next three sessions. One near-max set every ~10 days is a dose the
-// elbows can absorb; one every session is not.
-//
-// Four was chosen over "every session" and over "monthly" for a concrete reason:
-// at 3 centuries a week it lands roughly every 10 days, which is fast enough
-// that a growing best is captured while it's still true, and slow enough that
-// the test itself never becomes the training.
-const CENTURY_REST_SECS=75;
-// Per-set overhead the prescription arithmetic doesn't model: getting back to
-// the bar, chalking, the extra breath you actually take before the next set,
-// waiting out someone else using it. Reps x 3s plus the prescribed rest put a
-// 10-set century at ~16 min; Sam's real sessions run closer to 30, and the
-// budget was under-reserving lunch minutes by that whole difference. Charged
-// per SET rather than as a flat pad so it keeps self-scaling — as his best set
-// climbs the set count falls and the overhead falls with it.
+// ── THE METHOD, AND WHAT IS ONLY AN ESTIMATE (2026-12-25, muse-inbox #52) ──
+// Trainer Jason Walsh on Matt Damon (earlier film training, not The Odyssey):
+// 100 pull-ups two or three times a week, "see how many sets it takes to get
+// 100". That is the whole published method: no set size, no percentage of a max,
+// no rest interval, no to-failure instruction. So the card prescribes none of
+// them. The numbers below exist ONLY to reserve time in a session, and every
+// place they are shown must say "estimate".
+// History: https://archive.t-nation.com/training/rebuilding-matt-damon/amp/
+const CENTURY_REST_SECS=75;        // planning assumption, not a prescription
+// Per-set overhead: getting back to the bar, chalking, waiting on the station.
+// Calibrated against Sam's real sessions (~30 min for ~10 sets).
 const CENTURY_SET_OVERHEAD_SECS=85;
-const CENTURY_SET_FRACTION=0.5; // of best unbroken set
-// How close to the actual best unbroken set the pacing plan is allowed to grow
-// a set size, when it has to — the numeric form of "every set 2+ reps clear of
-// failure" the whole protocol runs on. Same figure PYRAMID_PEAK_HEADROOM uses
-// for the identical rule on the Pyramid's top rung.
-const CENTURY_SET_SAFETY_MARGIN=2;
-const CENTURY_TEST_EVERY=4;     // every Nth century opens with a max-effort set
-const CENTURY_TEST_REST_SECS=180; // after the max set only — see Schoenfeld 2016 above
-// Counting from the LOG rather than from a stored flag, so the schedule can't
-// drift out of sync with what was actually done — the first century (0 logs) is
-// itself a test, because there is no `best` to size anything from yet.
-function centuryIsTestDay(){return centuryLogs().length%CENTURY_TEST_EVERY===0;}
-// Sets/mins for a given set size — pulled out of centurySetPlan so the sizing
-// loop below can price a candidate before committing to it.
-function centuryPacingFor(setSize,test,best){
-  const opener=test?Math.max(setSize,best):0;
-  const remaining=Math.max(0,PULLUP_CENTURY.target-opener);
-  const sets=(opener?1:0)+Math.ceil(remaining/setSize);
-  const testRest=test?CENTURY_TEST_REST_SECS-CENTURY_REST_SECS:0;
-  const mins=Math.round((PULLUP_CENTURY.target*3+(sets-1)*CENTURY_REST_SECS+testRest+sets*CENTURY_SET_OVERHEAD_SECS)/60);
-  return{sets,mins,opener};
+const CENTURY_EST_MARGIN=2;        // estimate assumes sets average best − this
+const CENTURY_EST_WINDOW=5;        // full centuries whose set counts are averaged
+// Expected sets and minutes: Sam's own recent full centuries first, then his
+// best set, then 10 sets on no history at all.
+function centuryEstimate(){
+  const st=centuryStats();
+  const recent=st.fullSets.slice(-CENTURY_EST_WINDOW);
+  const sets=recent.length?Math.round(median(recent.slice().sort((a,b)=>a-b)))
+    :st.best?Math.ceil(PULLUP_CENTURY.target/Math.max(3,st.best-CENTURY_EST_MARGIN))
+    :10;
+  const mins=Math.round((PULLUP_CENTURY.target*3+(sets-1)*CENTURY_REST_SECS+sets*CENTURY_SET_OVERHEAD_SECS)/60);
+  return{sets,mins,from:recent.length?'your recent centuries':st.best?`your best set of ${st.best}`:'no history yet'};
 }
-function centurySetPlan(){
-  const best=centuryStats().best;
-  // No history yet: sets of 10 is the conventional opening and divides 100
-  // evenly, which matters more than precision on day one.
-  let setSize=best?Math.max(3,Math.round(best*CENTURY_SET_FRACTION)):10;
-  const test=centuryIsTestDay();
-  let plan=centuryPacingFor(setSize,test,best);
-  // GROW THE SET SIZE when "half of best" would run the session past what
-  // CENTURY_MAX_BUDGET_MINS treats as the ceiling everywhere else in the app.
-  // Found 2026-08-31 (Sam: "it says approx 56 min for a century that is not
-  // right") — CENTURY_SET_OVERHEAD_SECS was calibrated against Sam's actual
-  // ~10-set pace and correctly modelled ~30 min there, but the set-SIZING rule
-  // never checked what happens when `best` is smaller: at best=9–10 (half →
-  // sets of 5) the plan reaches 20 sets, and 20 sets of 85s overhead ALONE is
-  // 28 minutes before a single rep or rest second is counted. centuryDefaultMins
-  // already capped the BUDGET this plan feeds at 40, but nothing capped this
-  // card's own PACING ADVICE — so it told him "sets of 5, rest 75s" and then a
-  // separately-capped number next to it that the sets/rest didn't actually add
-  // up to. Growing the set size keeps the two honest: bigger, safer-margin sets
-  // instead of a smaller number that contradicts its own instructions.
-  // Bounded by CENTURY_SET_SAFETY_MARGIN so it can never grow into the same
-  // near-failure territory the scheduled test set is reserved for — if even the
-  // safety ceiling can't fit the budget, the honest (if larger) number is shown
-  // rather than a smaller one the sets/rest wouldn't actually produce.
-  const ceiling=best?Math.max(setSize,best-CENTURY_SET_SAFETY_MARGIN):setSize;
-  while(plan.mins>CENTURY_MAX_BUDGET_MINS&&setSize<ceiling){
-    setSize++;
-    plan=centuryPacingFor(setSize,test,best);
-  }
-  const testRest=test?CENTURY_TEST_REST_SECS-CENTURY_REST_SECS:0;
-  return{setSize,sets:plan.sets,restSecs:CENTURY_REST_SECS,mins:plan.mins,test,opener:plan.opener,testRestSecs:CENTURY_TEST_REST_SECS};
+// Sam's own between-set filler (not part of Damon's method). Indexed by sets done
+// so it cycles however many sets the session turns out to take.
+function centuryFiller(setsDone){
+  return DAILY_SPINE_MINIMUMS[Math.max(0,setsDone-1)%DAILY_SPINE_MINIMUMS.length];
 }
 
 // ─────────────────────────────────────────────
@@ -8814,7 +8734,7 @@ function dailySpineHTML(){
 // "8 reps/side", "15 swings"), so prepItemSecs parses that. Add a pool entry
 // and it prices itself — the same self-maintaining property the rest of the
 // file's derived numbers have.
-const PREP_REP_SECS=3;        // the 3-count tempo these are all cued at — same anchor centurySetPlan uses
+const PREP_REP_SECS=3;        // the 3-count tempo these are all cued at — same anchor centuryEstimate uses
 const PREP_TRANSITION_SECS=10;// getting into and out of position. The one estimated constant here.
 function prepItemSecs(it){
   if(!it)return 0;
@@ -9514,8 +9434,6 @@ function centuryHTML(){
   }
   const st=centuryStats();
   const T=PULLUP_CENTURY.target;
-  // Progress line across sessions — the two numbers that actually moved for
-  // Damon over 3 months: sets-to-100 and best unbroken set.
   // Clock line: the measured minutes are what buy the lunch time-box its budget
   // (centuryMins → buildSession), so show what's actually being used.
   // WHERE those minutes are reserved from matters now that it can be either
@@ -9526,11 +9444,16 @@ function centuryHTML(){
   const remain=centuryBudgetToday();
   const clock=st.timedCount
     ?`<div style='font-size:11px;color:var(--mut);margin-top:4px'>⏱ Typically <strong style='color:var(--txt)'>${centuryMins()} min</strong> (median of ${st.timedCount} timed session${st.timedCount!==1?'s':''}${st.lastMins?` · last ${st.lastMins} min`:''}, incomplete ones scaled to a full hundred) — reserved out of ${hostLbl}${remain<centuryMins()?`, and down to <strong style='color:var(--txt)'>${remain} min</strong> today with what you've already banked`:''}.</div>`
-    :`<div style='font-size:11px;color:var(--mut);margin-top:4px'>⏱ Timing starts on your first set. Until there's data, ${hostLbl} budgets ${centuryDefaultMins()} min for this — the pacing above is where that number comes from.</div>`;
-  const trend=st.total>1&&st.firstSets&&st.lastSets
-    ?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>${st.total} centuries logged · first took <strong style='color:var(--txt)'>${st.firstSets} sets</strong>, last took <strong style='color:var(--ok)'>${st.lastSets}</strong>${st.best?` · best single set <strong style='color:var(--txt)'>${st.bestEver}</strong>`:''}</div>`
-    :st.total===1?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>First century logged — ${st.lastSets} sets${st.bestEver?`, best single set ${st.bestEver}`:''}. That set count is the number that comes down.</div>`
-    :`<div style='font-size:11px;color:var(--mut);margin-top:6px'>First one is the ugly one — 10+ sets is completely normal. The target never changes; the set count is what drops.</div>`;
+    :`<div style='font-size:11px;color:var(--mut);margin-top:4px'>⏱ Timing starts on your first set. Until there's data, ${hostLbl} budgets an estimated ${centuryDefaultMins()} min for this.</div>`;
+  const score=st.fewestSets
+    ?`<div style='font-size:13px;margin-top:4px'>Score to beat: <strong>${st.lastFullSets} sets</strong> last time · record ${st.fewestSets}</div>`
+    :`<div style='font-size:13px;color:var(--mut);margin-top:4px'>Your first full hundred sets the score to beat.</div>`;
+  // Full, honestly logged hundreds only — a partial's set count is not a score.
+  const n=st.fullSets.length;
+  const trend=n>1
+    ?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>${n} full hundreds · first took <strong style='color:var(--txt)'>${st.fullSets[0]} sets</strong>, last took <strong style='color:var(--ok)'>${st.lastFullSets}</strong>${st.bestEver?` · best single set <strong style='color:var(--txt)'>${st.bestEver}</strong>`:''}</div>`
+    :n===1?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>First full hundred: ${st.lastFullSets} sets. That set count is the number that comes down.</div>`
+    :'';
   if(doneToday){
     const sets=(doneToday.exercises?.[0]?.sets||[]).filter(s=>s&&s.reps>0);
     const total=sets.reduce((a,s)=>a+s.reps,0);
@@ -9545,7 +9468,8 @@ function centuryHTML(){
     </div>`;
   }
   const total=draft.sets.reduce((a,n)=>a+n,0);
-  const plan=centurySetPlan();
+  const est=centuryEstimate();
+  const filler=centuryFiller(draft.sets.length);
   const pct=Math.min(100,Math.round(total/T*100));
   const bestToday=draft.sets.length?Math.max(...draft.sets):0;
   const setChips=draft.sets.length
@@ -9553,7 +9477,8 @@ function centuryHTML(){
   const remaining=Math.max(0,T-total);
   return`<div style='margin-top:12px;padding:14px;background:rgba(129,140,248,.06);border:1px solid rgba(129,140,248,.3);border-radius:12px;text-align:left'>
     <div style='font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--acc);margin-bottom:4px'>🎯 Pull-up Century · ${DOW[todayDow()]}</div>
-    <div style='font-size:15px;font-weight:800'>${T} pull-ups. However many sets it takes.</div>
+    <div style='font-size:15px;font-weight:800'>${T} pull-ups. As few sets as you can.</div>
+    ${score}
     ${centuryOnlyDow(todayDow())?`<div style='font-size:12px;color:var(--mut);margin-top:4px;line-height:1.6'><strong style='color:var(--txt)'>Today's lunch is this and nothing else.</strong> At ~${centuryMins()} min the hundred fills the 40-minute box on its own — there is no room for lifts, so none are programmed rather than promised and dropped.</div>`+centuryPrepHTML():''}
     <div style='display:flex;align-items:baseline;gap:8px;margin-top:8px'>
       <div style='font-size:24px;font-weight:800;color:${total>=T?'var(--ok)':'var(--txt)'}'>${total}</div>
@@ -9572,13 +9497,11 @@ function centuryHTML(){
     ${!draft.sets.length?`<button class='cue-btn' data-action='century-already-done' style='margin-top:8px;margin-bottom:0'>✓ Already did it today — log it and free the time</button>`:''}
     ${!draft.sets.length?`<button class='cue-btn' data-action='century-no-bar-today' style='margin-top:4px;margin-bottom:0;color:var(--mut)'>🚫 No pull-up bar today — skip it and use the time</button>`:''}
     <div style='margin-top:10px;padding:10px 12px;background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.25);border-radius:10px'>
-      <div style='font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--acc);margin-bottom:4px'>⏱ Pacing${plan.test?' · Test day':''}</div>
-      ${plan.test?`<div style='font-size:13px;font-weight:700'>Set 1 to failure · rest ${plan.testRestSecs/60} min · then sets of ${plan.setSize}</div>
-      <div style='font-size:11px;color:var(--mut);margin-top:4px;line-height:1.6'>Every ${CENTURY_TEST_EVERY}th century opens with <strong style='color:var(--txt)'>one honest max set</strong> — the only set in this whole protocol that goes near failure. That number is what re-sizes every set for the next three sessions and sets the Pyramid's top rung, so it's worth the full ${plan.testRestSecs/60} minutes of rest afterwards (near-failure sets genuinely do need it). Then back to normal: sets of ${plan.setSize}, ${plan.restSecs}s, ${plan.sets} sets total, ~<strong style='color:var(--txt)'>${plan.mins} min</strong>.</div>`
-      :`<div style='font-size:13px;font-weight:700'>Sets of ${plan.setSize} · rest ${plan.restSecs}s</div>
-      <div style='font-size:11px;color:var(--mut);margin-top:4px;line-height:1.6'>${plan.sets} sets at that size gets you to ${T} in about <strong style='color:var(--txt)'>${plan.mins} min</strong>${st.best?` — sized at half your best set of ${st.best}, so every set starts ~${Math.max(1,st.best-plan.setSize)} reps clear of failure`:''}. Half-max sets don't need long rests; the 2–3 min figure comes from research on sets taken NEAR failure, which this deliberately isn't. If you're resting much past ${plan.restSecs}s, cut the set size rather than the rest — that's what keeps this inside a lunch.</div>`}
+      ${total<T?`<div style='font-size:13px;font-weight:700'>${draft.sets.length?'Next rest':'Between sets'}: ${filler.n}</div>
+      <div style='font-size:11px;color:var(--mut);margin-top:2px;line-height:1.6'>${filler.d} Your spine/PT filler, one hold per rest, cycling for as many sets as it takes. Not part of Damon's method.</div>`:''}
+      <div style='font-size:11px;color:var(--mut);margin-top:6px;line-height:1.6'>Estimate for planning only: about ${est.sets} sets, ~${est.mins} min, from ${est.from}.${est.mins>CENTURY_MAX_BUDGET_MINS?` That is longer than the ${CENTURY_MAX_BUDGET_MINS}-min lunch box, which is all that gets reserved.`:''} No set size is prescribed; log whatever each set gives.</div>
     </div>
-    <div style='font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6'>${plan.test?'After the opener, end':'End'} every set <strong style='color:var(--txt)'>2+ reps short of failure</strong>, and keep them the SAME SIZE — a set count that falls away as you go means set one was too close to failure. Reps don't creep up within a session; they step up on test day. That's what lets 100 reps run three times a week for months instead of frying your elbows. Grip fails before the lats do; switch grips freely (overhand, neutral, chin-up) and any of them count. Can't hit the number strict? Feet on a box or slow negatives count too.</div>
+    <div style='font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6'>Method: trainer Jason Walsh had Matt Damon do ${T} pull-ups 2–3× a week for earlier film work, however many sets it took. This app's own rule: stop each set short of failure. Grip fails before the lats do; switch grips freely (overhand, neutral, chin-up). Can't hit the number strict? Feet on a box or slow negatives count too.</div>
     <div style='font-size:11px;color:var(--mut);margin-top:8px;line-height:1.6'>📊 <strong style='color:var(--txt)'>This is booked against your week.</strong> A full century bills ${CENTURY_MRV_SETS} back sets and ${(CENTURY_MRV_SETS*0.5).toFixed(1)} biceps against weekly MRV (a partial bills its share), so the generator plans less rowing and fewer curls on the days around it — you don't have to hold back on purpose.</div>
     ${trend}
   </div>`;
@@ -14292,7 +14215,7 @@ document.addEventListener('click',e=>{
     // it keeps a century logged late at night on the day it was actually done.
     S.logs.push({
       id:Date.now().toString(),date:new Date(endedAt).toISOString(),
-      dayName:`Pull-up Century · ${d.sets.reduce((a,n)=>a+n,0)} reps`,
+      dayName:`Pull-up Century · ${d.sets.reduce((a,n)=>a+n,0)} reps in ${d.sets.length} sets`,
       isCardio:true,century:true,
       duration:timedMins||Math.max(10,Math.round(d.sets.length*2)),
       timedMins,
@@ -14315,7 +14238,7 @@ document.addEventListener('click',e=>{
   //     the reservation, which is why it's an explicit statement from him
   //     rather than something inferred from a timestamp.
   //   · estimated — the rep TOTAL is known, the set breakdown isn't. It's
-  //     stored as an even split at the prescribed set size so the log reads
+  //     stored as an even split at the estimated set count so the log reads
   //     plausibly, and centuryStats() excludes estimated logs from `best` so
   //     that fiction can never re-size the pacing plan or the Pyramid's peak.
   //   · timedMins:0 — "I don't know how long it took", which centuryMins()
@@ -14352,7 +14275,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='century-already-done'){
     if(centuryLogs().some(l=>logDay(l.date)===todayStr()))return;
-    const size=Math.max(1,centurySetPlan().setSize);
+    const size=Math.ceil(PULLUP_CENTURY.target/centuryEstimate().sets);
     const sets=[];
     let left=PULLUP_CENTURY.target;
     while(left>0){sets.push(Math.min(size,left));left-=Math.min(size,left);}

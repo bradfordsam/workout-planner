@@ -2329,6 +2329,10 @@ the harness can act on an EVENT — see `.claude/settings.json` +
   and only century-free lunches, since a century day has two unknowns in one
   number. `weeklySetCapacity` reads lift counts from the same `lunchBudget`
   rather than re-deriving them; they were maintained separately before and drifted.
+- **Century pacing replaced 2026-12-25 (muse-inbox #52).** The method is now
+  Damon's as published (Walsh): 100 reps, as few sets as possible, set count is
+  the score. `centuryEstimate` only reserves time. The every-4th-session max
+  test and the half-of-best rule are gone. The note below is history.
 - Century pacing (`centurySetPlan`, 2026-08-03): the card used to say "rest as
   long as you need", which is right for a standalone century and wrong for one
   inside a lunch. It now prescribes **sets of ~half your best unbroken set,
