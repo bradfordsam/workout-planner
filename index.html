@@ -3554,14 +3554,52 @@ function pyramidPaceFactor(){
   if(!fs.length)return{factor:1,n:0};
   return{factor:Math.min(PYRAMID_PACE_CLAMP[1],Math.max(PYRAMID_PACE_CLAMP[0],median(fs))),n:fs.length};
 }
+// Prescribed load for a LOADED ladder rung (2026-12-30, Sam: "give a weight
+// for the skull crushers on the ladder workout"). The card showed reps only,
+// so when the ×2 rung resolved to rope pushdown or DB skull crushers instead
+// of dips there was no number to pick up — the same reps-only gap emomHTML
+// already fixed for its DB moves. Same class fix here: any rung whose
+// equipment is an external load gets a weight; bodyweight rungs get none.
+//
+// The number is NOT the ordinary opener. estimateStartingWeight prices a
+// fresh working set at the movement's own rMax (12 for both triceps
+// substitutes); this rung is mult×peak reps at the top, mult×peak² across
+// the ladder, done tired, and its own cue already says the load is chosen
+// for the last rung, not the first. So the opener is Epley-converted — the
+// conversion step 3b already uses — from rMax to an effective rep count of
+// top-rung reps PLUS one full working set (rMax) of accumulated fatigue:
+// peak 6 skull crushers = 12 top + 12 fatigue = a 24-rep load, ~78% of the
+// opener before snapping; peak 10 = 20 + 12, ~68%. It self-scales with the
+// peak, so a taller ladder automatically prescribes lighter, and it rides
+// his real history through the estimator (own skull-crusher log first, then
+// the pushdown ×0.5 anchor). Snapped DOWN to a pair on this gym's rack,
+// same rule as renderWorkout/EMOM; cable stack rounds to 5s.
+function pyramidLoad(move,peak){
+  const eq=move.eq||[];
+  const isDb=eq.includes('dumbbells')&&!eq.includes('barbell');
+  if(!isDb&&!eq.some(e=>['cables','barbell','machine','kettlebell'].includes(e)))return null;
+  const est=estimateStartingWeight(move.id,S.logs,MOVEMENT_CLASS);
+  if(!est||!(est.weight>0))return null;
+  const rMax=move.rMax||12;
+  const effReps=move.mult*peak+rMax;
+  let w=epley1RM(est.weight,rMax)/(1+effReps/30);
+  const preset=EQUIPMENT_PRESETS[pyramidGymKey()];
+  if(isDb&&preset?.dumbbellWeights)w=roundToAvailable(w,preset.dumbbellWeights);
+  else{w=r5(w);if(isDb&&preset?.dumbbellMax)w=Math.min(w,preset.dumbbellMax);}
+  w=Math.max(5,w);
+  return{weight:w,unit:isDb?'lb ea':'lb',opener:est.weight,basis:estBasisLabel(est)};
+}
 function pyramidPlan(){
   const peak=pyramidPeak();
   const equip=pyramidEquip();
   const sizes=pyramidRungSizes(peak);
   const moves=PYRAMID_LADDER.map(rung=>{
     const ex=(rung.options||[]).find(o=>pyramidExOK(o,equip));
-    return ex?{...ex,mult:rung.mult,pattern:rung.pattern,reps:rung.mult*peak*peak,
-               secsPerRep:ex.secsPerRep||PYRAMID_DEFAULT_SECS_PER_REP}:null;
+    if(!ex)return null;
+    const move={...ex,mult:rung.mult,pattern:rung.pattern,reps:rung.mult*peak*peak,
+               secsPerRep:ex.secsPerRep||PYRAMID_DEFAULT_SECS_PER_REP};
+    move.load=pyramidLoad(move,peak);
+    return move;
   }).filter(Boolean);
   const totalReps=moves.reduce((a,m)=>a+m.reps,0);
   // Structural model first (see pyramidModelSecs), then corrected by whatever his
@@ -9951,7 +9989,7 @@ function pyramidHTML(dd){
   // reading mid-session.
   const curRows=cur===null?'':plan.moves.map(m=>
     `<div style='display:flex;justify-content:space-between;gap:8px;padding:3px 0'>
-      <span style='color:var(--mut)'>${m.name}</span>
+      <span style='color:var(--mut)'>${m.name}${m.load?` · ${m.load.weight} ${m.load.unit}`:''}</span>
       <strong style='color:var(--txt)'>${cur*m.mult}</strong>
     </div>`).join('');
   // Rest guidance for the rung you're on. The time estimate uses a flat
@@ -9980,7 +10018,11 @@ function pyramidHTML(dd){
   }).join('');
   const lunchOnly=dd&&dd.isLunch&&!dd.eveningSession;
   const lunchWarn=lunchOnly?`<div style='font-size:11px;color:var(--bad);margin-top:8px;line-height:1.6'>⚠ Today is a lunch-only day. This is high-sweat and runs ~${plan.mins} min, so it doesn't fit a 40-minute no-shower lunch — save it for an evening or the weekend.</div>`:'';
-  const movesLine=plan.moves.map(m=>`${m.reps} ${m.name.toLowerCase()}`).join(' · ');
+  const movesLine=plan.moves.map(m=>`${m.reps} ${m.name.toLowerCase()}${m.load?` @ ${m.load.weight} ${m.load.unit}`:''}`).join(' · ');
+  // Why the loaded rung's number is lighter than a normal session's opener —
+  // stated once, with its basis, so it doesn't read as the app undershooting.
+  const loadNote=plan.moves.filter(m=>m.load).map(m=>
+    `<div style='font-size:11px;color:var(--mut);margin-top:6px;line-height:1.6'>🏋️ <strong style='color:var(--txt)'>${m.name}: ${m.load.weight} ${m.load.unit}</strong> for every rung — scaled down from your ${m.load.opener} ${m.load.unit} opener (${m.load.basis}) because this rung is ${m.reps} total reps and the load is chosen for the top rung, not the first. Keep the same ${m.load.unit==='lb ea'?'pair':'pin'} set the whole ladder.</div>`).join('');
   const missing=PYRAMID_LADDER.length-plan.moves.length;
   const missingNote=missing>0?`<div style='font-size:11px;color:var(--mut);margin-top:6px'>${missing} rung${missing>1?'s':''} dropped — nothing available today passes the equipment and avoid-list gates.</div>`:'';
   // Prescribed nights get a brighter border and say WHY, so the reasoning is
@@ -9997,6 +10039,7 @@ function pyramidHTML(dd){
     ${rxBanner}
     <div style='font-size:15px;font-weight:700'>${repsDone} / ${plan.totalReps} reps</div>
     <div style='font-size:12px;color:var(--mut);margin-top:2px'>${movesLine}</div>
+    ${loadNote}
     <div style='height:8px;background:var(--surf2);border-radius:99px;overflow:hidden;margin:8px 0 10px'>
       <div style='height:100%;width:${pct}%;background:${pct>=100?'var(--ok)':'#f97316'};border-radius:99px'></div>
     </div>

@@ -102,6 +102,28 @@ if(emomOut!==null){
 }
 get('S.emomOpen=false');
 
+// Pyramid ladder: a loaded ×2 substitute (pushdown / DB skull crushers) must
+// carry a prescribed weight, scaled below the ordinary opener; bodyweight
+// rungs carry none. Seed pushdown history so the anchor path is exercised.
+S.logs.push({id:'Lpyr',date:new Date('2026-01-06T19:00:00').toISOString(),dayName:'Arms',isLunch:false,duration:30,
+  exercises:[{id:'pushdown',name:'Rope Pushdown',muscle:'triceps',sets:mkSets(60,10,3)},
+             {id:'skull_crushers',name:'DB Skull Crushers',muscle:'triceps',sets:mkSets(25,10,3)}],fatigue:3});
+const pyrSkull=call("pyramidLoad({id:'skull_crushers',name:'DB Skull Crushers',muscle:'triceps',type:'isolation',eq:['dumbbells'],rMin:8,rMax:12,mult:2},6)",'pyramidLoad skull');
+ok(pyrSkull&&pyrSkull.weight>0&&pyrSkull.weight<pyrSkull.opener,'pyramid skull crushers get a weight below the opener (got '+(pyrSkull&&pyrSkull.weight)+' vs opener '+(pyrSkull&&pyrSkull.opener)+')');
+ok(pyrSkull&&pyrSkull.unit==='lb ea','pyramid skull weight is per-hand');
+const pyrSkull10=call("pyramidLoad({id:'skull_crushers',name:'DB Skull Crushers',muscle:'triceps',type:'isolation',eq:['dumbbells'],rMin:8,rMax:12,mult:2},10)",'pyramidLoad skull peak10');
+ok(pyrSkull10&&pyrSkull10.weight<=pyrSkull.weight,'a taller ladder prescribes no heavier (peak10 '+ (pyrSkull10&&pyrSkull10.weight)+' <= peak6 '+pyrSkull.weight+')');
+const pyrPush=call("pyramidLoad({id:'pushdown',name:'Rope Pushdown',muscle:'triceps',type:'isolation',eq:['cables'],rMin:8,rMax:12,mult:2},6)",'pyramidLoad pushdown');
+ok(pyrPush&&pyrPush.weight>0&&pyrPush.weight<pyrPush.opener&&pyrPush.unit==='lb','pyramid pushdown gets a stack weight below its opener');
+ok(call("pyramidLoad({id:'bw_pushups',name:'Push-ups',muscle:'chest',type:'compound',eq:['bodyweight'],rMin:12,rMax:25,mult:3},6)",'pyramidLoad bw')===null,'bodyweight rung gets no weight');
+get('S.pyramidOpen=true');
+const pyrOut=call('pyramidHTML(todayDay())','pyramidHTML open');
+if(pyrOut!==null){
+  clean(pyrOut,'pyramidHTML open');
+  ok(/lb( ea)?/.test(pyrOut)||pyrOut.includes('Dips'),'pyramid card shows a load for its loaded rung (or resolved to dips)');
+}
+get('S.pyramidOpen=false');
+
 // ─── 2. The new Plan-screen cards, in every block state ───
 clean(call('blockPlanHTML()','blockPlanHTML draft'),'blockPlanHTML (draft, not started)');
 clean(call('stapleLockPlanHTML()','stapleLockPlanHTML'),'stapleLockPlanHTML');
