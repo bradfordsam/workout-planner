@@ -846,5 +846,25 @@ ok(call("demoBtn(exById('battle_ropes'))+demoBtn(null)",'demo unmapped')==='','a
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 
+// ─── Cloud sign-in states (muse-inbox #75) ───
+(function(){
+  const real=sandbox.localStorage.getItem;
+  sandbox.localStorage.getItem=k=>k==='fbConfig'?'{"apiKey":"k","projectId":"p"}':k==='lastSignInEmail'?"a'b@x.com":null;
+  const card=(set,label)=>{const h=call("(function(){"+set+";return renderCloudCard();})()",label);clean(h,label);return h||'';};
+  ok(card('fbReady=false;fbAuthKnown=false;fbInitFailed=false','card checking').includes('Checking sign-in'),'card waits for auth');
+  ok(card('fbInitFailed=true','card init failed').includes("data-action='retry-firebase'"),'init failure offers Retry');
+  const out=card('fbInitFailed=false;fbReady=true;fbAuthKnown=true;fbUser=null','card signed out');
+  ok(out.includes('a&#39;b@x.com')&&out.includes("id='signin-link'"),'signed-out card prefills the email (escaped) and takes a pasted link');
+  const dash=call('renderDash()','dash signed out')||'';
+  ok(dash.indexOf("id='signin-email'")>-1&&dash.indexOf("id='signin-email'")<dash.indexOf("class='wk-grid'"),'signed out sits above the week grid');
+  ok(card("pendingEmailLink='x'",'card confirm email').includes("data-action='finish-sign-in'"),'a link with no stored email asks inline');
+  ok(card("pendingEmailLink=null;fbUser={email:'me@x.com'}",'card signed in').includes('Signed in · me@x.com'),'signed-in email is shown');
+  for(const st of ['idle','ok','error'])clean(call("(function(){const p=S.program;S.program=null;cloudLoad='"+st+"';const h=renderSignIn();S.program=p;return h;})()",'signin '+st),'renderSignIn '+st);
+  ok(call("(function(){const p=S.program,l=S.logs;S.program=null;S.logs=[];const b=isBlankDevice();S.program=p;S.logs=l;return b;})()",'blank')===true,'an empty device is blank');
+  ok(call('isBlankDevice()','not blank')===false,'a device with a program is not blank');
+  get("fbUser=null;fbReady=false;fbAuthKnown=false;cloudLoad='idle'");
+  sandbox.localStorage.getItem=real;
+})();
+
 console.log('\n  '+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

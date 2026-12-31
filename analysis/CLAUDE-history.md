@@ -2852,3 +2852,10 @@ inside a template literal is invisible to the syntax check.
   the canvas. Everything in `demos/` is cache-first in `DEMO_CACHE`, which survives app version bumps so viewed
   demos work offline at the gym; code changes reach the phone through `DEMO_V` in the URL. Clips show full range, deeper than Sam's shoulder stops in places: hence the
   follow-the-cues line. MoveKit media is off limits (licence).
+- **Sign-in recovery (2026-12-31, muse-inbox #75)** — measured on HEAD at 360px: the sign-in box sat 6,595px down
+  the dashboard; a device with no program was forced into setup with no way to Cloud Sync; the spent `oobCode`
+  stayed in the URL, so a reload prompted for email and then alerted `invalid-action-code`; SDK load failure showed
+  "Connecting…" forever. Firebase Spark sends only 5 email-link mails a day, so recovery also has a paste-the-link
+  box (works inside the app whatever browser opened the mail). A blank device (no program, no logs) never writes to
+  the cloud and adopts every cloud singleton on first pull: setup toggles stamp `fieldUpdated` and would otherwise
+  outrank the real data. Verified against the Auth and Firestore emulators, not production.

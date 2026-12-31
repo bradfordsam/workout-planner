@@ -64,6 +64,7 @@ JSON config fails to parse: check for a UTF-8 BOM first.
 - `unionById` keeps the cloud copy, so **any in-place log edit must call `stampLogEdit`**.
 - Deletes are tombstones. A merge must express deletion and edits.
 - Both merge paths need the change: `loadFromCloud` and `saveToCloud`'s read-merge.
+- A blank device (`isBlankDevice`) never writes to the cloud and adopts all cloud singletons.
 - Session drafts use `mergeStampedDraft` (newest touch wins). Never longest-draft-wins: breaks undo.
 - Simple habit maps merge shallow (local wins): use flat `id|date` keys.
 
