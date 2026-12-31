@@ -8623,12 +8623,28 @@ function finisherHTML(dow,compact,isLunch,equipmentKey){
 // (whole back line + circulation). Child's pose is cued KNEES WIDE — the
 // knees-together version is deep hip flexion, the classic FAI impingement
 // position (hipCaution).
-const DAILY_SPINE_MINIMUMS=[
+// ── WEEKLY VARIETY (2026-12-31) ──
+// Sam got bored of the same PT and spine work. Three sets, same purpose and dose,
+// advancing every Monday (local time). Set 0 is the original. Same length in every
+// set, so the time ledgers do not move.
+const VARIETY_WEEK=Math.floor((Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+3)/7)%3;
+const SPINE_SETS=[[
   {n:"Child's Pose",d:'60 sec · knees WIDE so the hips never pinch, sit toward the heels, arms long, slow nasal breathing — decompresses the spine and downshifts stress',hold:60},
   {n:'Cobra Pose',d:'2 min total, split into 3–4 holds · hips stay down, press the chest up only to a comfortable height — reverses desk flexion and eases lower-back tension',hold:120},
   {n:'Plank',d:'60 sec, split as needed · elbows under shoulders, glutes squeezed, ribs down — core stiffness is what protects the spine and holds posture',hold:60},
   {n:'Downward Dog',d:'60 sec · hips high, heels reaching, soft knees are fine — stretches the whole back line and gets blood moving',hold:60},
-];
+],[
+  {n:'90/90 Breathing',d:'60 sec · on your back, calves resting on a chair or bench, thighs straight up and no closer to the chest · full slow exhales, let the low back settle into the floor',hold:60},
+  {n:'Sphinx + Press-ups',d:'2 min total · rest on the forearms in sphinx, then do slow press-ups only as high as comfortable, hips staying down',hold:120},
+  {n:'Dead Bug',d:'60 sec, split as needed · low back pressed down, lower the opposite arm and heel slowly, exhale on the way out',hold:60},
+  {n:'Supine Towel Hamstring Stretch',d:'60 sec total · 30 each leg · on your back, towel around the foot, raise the straight leg until a mild stretch, other leg long',hold:60},
+],[
+  {n:'Puppy Pose',d:'60 sec · knees under hips and staying there, walk the hands forward and let the chest sink · stop short if the left shoulder pinches',hold:60},
+  {n:'Towel-Roll Thoracic Extension',d:'2 min total · lie back over a rolled towel just below the shoulder blades, knees bent, move it up a notch every few breaths · no bottom stretch for the shoulder, arms crossed on chest',hold:120},
+  {n:'Bear Hover',d:'60 sec, split as needed · hands under shoulders, knees under hips, lift the knees one inch and hold the back flat',hold:60},
+  {n:'Wall Hip-Hinge Stretch',d:'60 sec · hands on a wall at hip height, walk back and push the hips away with soft knees and a long back',hold:60},
+]];
+const DAILY_SPINE_MINIMUMS=SPINE_SETS[VARIETY_WEEK];
 // Where the 40 minutes actually goes. Shown on lunch days because the box is
 // the binding constraint there and, until it was itemised, an overrun looked
 // like "the workout took too long" rather than "three things are being charged
@@ -8689,7 +8705,7 @@ function ptPrescribedRowHTML(ex){
 function ptPrescribedHTML(){
   return`<div style='margin-top:10px;padding:14px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.2);border-radius:12px;text-align:left'>
     <div style='font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#c084fc;margin-bottom:2px'>🩺 PT Home Program</div>
-    <div style='font-size:11px;color:var(--mut);margin-bottom:8px'>From your physio's sheet — logged separately from lifting, tracked against its own weekly target.</div>
+    <div style='font-size:11px;color:var(--mut);margin-bottom:8px'>Your physio's doses and weekly targets. Movements change weekly; the sheet's originals return every third week.</div>
     ${PT_PRESCRIBED.map(ptPrescribedRowHTML).join('')}
   </div>`;
 }
@@ -8734,7 +8750,7 @@ function dailySpineHTML(){
   return`<div style='margin-top:10px;padding:14px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.2);border-radius:12px;text-align:left'>
     <div style='font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#c084fc;margin-bottom:6px'>🧘 Daily Spine Minimums · ~5 min</div>
     ${DAILY_SPINE_MINIMUMS.map(it=>`<div style='font-size:12px;color:var(--mut);line-height:1.7'>• <strong style='color:var(--txt)'>${it.n}</strong> — ${it.d}</div>`).join('')}
-    <div style='font-size:11px;color:var(--mut);margin-top:6px'>Fixed daily doses — these never rotate. A few minutes every day keeps the spine decompressed, the core protective, and posture honest. Evening training days fold them into the cool-down; otherwise do them any time.</div>
+    <div style='font-size:11px;color:var(--mut);margin-top:6px'>Same daily doses; the movements change every Monday. A few minutes every day keeps the spine decompressed, the core protective, and posture honest. Evening training days fold them into the cool-down; otherwise do them any time.</div>
   </div>
   ${shinCareHTML()}
   ${latCareHTML()}
@@ -8853,7 +8869,7 @@ const prepIsDesk=(it)=>prepFocus(it).some(t=>PREP_DESK_TISSUES.includes(t));
 // NO BANDED WORK (2026-11-14, Sam: bands "not readily available"). Seated and
 // Kinky Leg Spreads, Monster Walks and Banded Defensive Slides were removed;
 // don't re-add band or sandbag drills anywhere in the app.
-const PT_HIP_POOL=[
+const PT_HIP_SETS=[[
   {n:'Clamshells',d:'12 reps/side · side-lying, hips stacked and knees bent ~45°, heels together — open the top knee without letting the pelvis roll back. Pause 1s at the top.',f:['hip','glute']},
   // Fire Hydrants, Side Plank with Clam and Single Leg Bridge moved OUT of this
   // casual rotation 2026-09-09, to PT_PRESCRIBED below — the physio's sheet
@@ -8873,7 +8889,26 @@ const PT_HIP_POOL=[
   {n:'Wall Kicks',d:'12 reps/side · stand facing a wall, hands on it at chest height, weight on one leg. Drive the other knee up to hip height and snap the foot down again, fast but quiet — the stance glute holds the pelvis dead level the whole time',f:['hip','glute']},
   {n:'Balance Lunges',eq:['bosu'],d:'8 reps/side · front foot on a Bosu ball · reverse lunge, then stand back up WITHOUT the back foot touching down — drive through the front heel and pause 1s on one leg at the top before the next rep',f:['hip','glute']},
   {n:'Balance Side Lunges',d:'8 reps/side · step out into a lateral lunge, sit into that hip with the other leg straight, then push back to a one-legged stand without the stepping foot touching down. Hold 1s at the top',f:['hip','adductor','glute']},
-];
+],[
+  {n:'Side-Lying Hip Abduction',d:'12 reps/side · bottom knee bent, top leg straight and slightly behind you, lift with the toes pointing forward, lower over 3 seconds',f:['hip','glute']},
+  {n:'Prone Bent-Knee Hip Extension',d:'12 reps/side · face down, one knee bent 90°, lift that thigh just off the floor by squeezing the glute, no low-back arch',f:['glute','hip']},
+  {n:'B-Stance Glute Bridge',d:'10 reps/side · one foot flat and working, the other heel resting forward, drive up level and pause 1s',f:['glute','hip']},
+  {n:'Single-Leg Reach (3 directions)',d:'5 reps per direction/side · stand on one leg, tap the free foot forward, 45° and out to the side, stance knee over toes and hips level',f:['hip','glute']},
+  {n:'Clock Step-backs',d:'1 circle/side · small reverse lunge to each hour of the back half of a clock, stand tall between each, only as deep as the left hip allows',f:['hip','adductor','glute']},
+  {n:'Wall Press March',d:'12 reps/side · hands on a wall, drive one knee to hip height and hold 2s while the standing glute keeps the pelvis level',f:['hip','glute']},
+  {n:'Balance Lunges',eq:['bosu'],d:'8 reps/side · front foot on a Bosu ball · reverse lunge, then stand back up WITHOUT the back foot touching down — drive through the front heel and pause 1s on one leg at the top before the next rep',f:['hip','glute']},
+  {n:'Side Step-down',d:'8 reps/side · stand on a low step, lower the free heel to the side and tap the floor, stance knee tracking the toes',f:['hip','adductor','glute']},
+],[
+  {n:'Standing Wall Hip Abduction',d:'12 reps/side · stand side-on to a wall, press the bent inside knee into it for 2s while the outside standing hip stays stacked',f:['hip','glute']},
+  {n:'Standing Glute Kickback',d:'12 reps/side · hands on a counter, slight hinge, press one straight leg back without arching',f:['glute','hip']},
+  {n:'Hamstring-Walkout Bridge',d:'10 reps/side · hold a bridge, walk the heels out a few inches and back one at a time, hips level',f:['glute','hip']},
+  {n:'Single-Leg RDL Reach',d:'5 reps per direction/side · bodyweight only, hinge on one leg and reach forward, across and out, stop before the left hip pinches',f:['hip','glute']},
+  {n:'Lateral Step-up and Over',d:'1 circle/side · low step, step up sideways, down the far side and back, slow and quiet',f:['hip','adductor','glute']},
+  {n:'Single-Leg Wall Sit',d:'12 reps/side · high wall sit, lift one foot an inch for a 2s count and switch, stay above a quarter squat',f:['hip','glute']},
+  {n:'Balance Lunges',eq:['bosu'],d:'8 reps/side · front foot on a Bosu ball · reverse lunge, then stand back up WITHOUT the back foot touching down — drive through the front heel and pause 1s on one leg at the top before the next rep',f:['hip','glute']},
+  {n:'Side-Lying Adductor Raise',d:'8 reps/side · top foot planted in front, lift the straight bottom leg, hold 1s, stop if the left groin pulls',f:['hip','adductor','glute']},
+]];
+const PT_HIP_POOL=PT_HIP_SETS[VARIETY_WEEK];
 
 // ── PT PRESCRIBED PROGRAM (2026-09-09) ──
 // Sam's physio issued a home program with an explicit prescription — sets,
@@ -8918,6 +8953,16 @@ const PT_PRESCRIBED=[
    d:'Quadruped, hands under shoulders and knees under hips — lift one leg out to the side keeping the hips square, then return and repeat. Stop the moment you feel a pinch at the front of the left hip; height is not the point, the glute is.',
    sets:3,reps:10,perSide:true,weeklyFreq:3},
 ];
+// Weekly stand-ins for the physio's five. Same id, dose and frequency, so logs and
+// quotas carry over; set 0 (the sheet's own movement) returns every third week.
+const PT_SWAPS={
+  pt_butterfly_groin:[{n:'Supine Butterfly (gravity only)',d:'On your back, soles together, knees falling open on pillows. Let gravity do it; no pushing. Stop short of any left groin pull.'},{n:'Half-Kneeling Adductor Rock',d:'Kneel on one knee with the other leg straight out to the side. Rock the hips back a few inches until a mild inner-thigh stretch and hold. Ease off at any left groin pull. Switch sides each hold.'}],
+  pt_figure4_piriformis:[{n:'Seated Figure-4',d:'Sit tall on a chair, ankle on the opposite knee, tip the chest forward a little from the hips until you feel the buttock. Stop at any front-of-hip pinch.'},{n:'Standing Figure-4 at a Counter',d:'Hold a counter, ankle across the opposite thigh, sit back only a few inches until the buttock stretches. Stop at any front-of-hip pinch.'}],
+  pt_side_plank_clam:[{n:'Side Plank with Top-Leg Lift',d:'Kneeling side plank on the forearm, hips up, then lift the top knee and foot together a few inches and lower, hips stacked.'},{n:'Side Plank Hip Dips (knees)',d:'Kneeling side plank on the forearm, lower the hip to just above the floor and drive back up, pausing 1s at the top with the glute squeezed.'}],
+  pt_single_leg_bridge:[{n:'Single-Leg Hip Thrust (bench)',d:'Shoulders on a bench, one foot planted, other leg lifted with knee bent. Drive the hips level and lower without rotating.'},{n:'Heel-Elevated Single-Leg Bridge',d:'On your back, working heel on a low step, other leg up with knee bent. Lift, pause 1s, lower slowly, hips level.'}],
+  pt_fire_hydrant:[{n:'Standing Hip Abduction',d:'Hold a wall, lift one straight leg out to the side without leaning, pause 1s, lower slowly. Stop at any front-of-hip pinch.'},{n:'Side-Lying Hip Abduction Circles',d:'Lie on your side, top leg straight and slightly behind, lift to hip height and draw small circles. Stop at any front-of-hip pinch.'}],
+};
+if(VARIETY_WEEK)PT_PRESCRIBED.forEach(ex=>Object.assign(ex,PT_SWAPS[ex.id][VARIETY_WEEK-1]));
 function ptDoseText(ex){
   const sxr=`${ex.sets} set${ex.sets===1?'':'s'} × ${ex.reps} reps${ex.perSide?'/side':''}`;
   return ex.holdSecs?`${sxr}, hold ${ex.holdSecs}s each`:sxr;

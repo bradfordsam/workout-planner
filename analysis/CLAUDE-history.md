@@ -2852,3 +2852,5 @@ inside a template literal is invisible to the syntax check.
   the canvas. Everything in `demos/` is cache-first in `DEMO_CACHE`, which survives app version bumps so viewed
   demos work offline at the gym; code changes reach the phone through `DEMO_V` in the URL. Clips show full range, deeper than Sam's shoulder stops in places: hence the
   follow-the-cues line. MoveKit media is off limits (licence).
+
+- **Weekly variety (2026-12-31)**: PT hip pool, daily spine minimums and the five PT_PRESCRIBED movements rotate across three sets every Monday (`VARIETY_WEEK`). Sam was bored of them. Same ids, doses and budgets; Balance Lunges stays in all three (Bosu). To test a set, force `VARIETY_WEEK` in a copy and run render-smoke with `SMOKE_FILE`.
