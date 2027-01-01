@@ -2854,3 +2854,8 @@ inside a template literal is invisible to the syntax check.
   follow-the-cues line. MoveKit media is off limits (licence).
 
 - **Weekly variety (2026-12-31)**: PT hip pool, daily spine minimums and the five PT_PRESCRIBED movements rotate across three sets every Monday (`VARIETY_WEEK`). Sam was bored of them. Same ids, doses and budgets; Balance Lunges stays in all three (Bosu). To test a set, force `VARIETY_WEEK` in a copy and run render-smoke with `SMOKE_FILE`.
+
+## Email-link sign-in (muse-inbox #75, Jan 1 2027)
+Signed out, the sign-in card sits at the top of the dashboard. `lastSignInEmail` survives sign-out. The one-time code is
+stripped from the address as soon as it is read. A link opened elsewhere can be pasted into the card.
+Continue URL is origin+path only. Only a dead code drops a pending link.

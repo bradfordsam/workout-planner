@@ -846,5 +846,27 @@ ok(call("demoBtn(exById('battle_ropes'))+demoBtn(null)",'demo unmapped')==='','a
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 
+// sign-in card: signed-out states (muse-inbox #75)
+(function(){
+  const ls=sandbox.localStorage,was=ls.getItem;
+  ls.getItem=k=>k==='fbConfig'?'{"apiKey":"x"}':k==='lastSignInEmail'?"a'b@example.com":k==='signInSentAt'?String(simNowMs):null;
+  get('fbReady=true;signIn.known=true;fbUser=null');
+  const h=call('renderDash()','renderDash signed out');
+  clean(h,'renderDash signed out');
+  ok(h.indexOf('signin-card')>0&&h.indexOf('signin-card')<h.indexOf('wk-grid'),'signed out: the sign-in card sits above the week');
+  ok(h.split("id='signin-email'").length===2,'signed out: one sign-in form, not two');
+  ok(h.includes('a&#39;b@example.com'),'signed out: last email prefilled and escaped');
+  get("signIn.error=signInErrorText({code:'auth/invalid-action-code'});signIn.pendingLink='x'");
+  ok(call('renderSignInCard()','signin error').includes('Send a new link'),'expired link offers a new one');
+  get("signIn.error='';signIn.pendingLink='';signIn.strandedLink='x'");
+  clean(call('renderStrandedLink()','stranded link'),'stranded link card');
+  ok(call("(function(){const p=S.program,v=S.view;S.program=null;const el={innerHTML:''},g=document.getElementById,u=updateModals;document.getElementById=()=>el;updateModals=()=>{};render();document.getElementById=g;updateModals=u;S.program=p;S.view=v;return el.innerHTML;})()",'render stranded on fresh browser').includes('Copy sign-in link'),'never-set-up browser: the link card shows on the setup screen');
+  get("signIn.strandedLink='';signIn.known=false");
+  ok(!call('renderCloudCard()','card before auth restore').includes('signin-card'),'no signed-out flash before auth is restored');
+  get("signIn.known=true;fbUser={email:'a@example.com'}");
+  ok(!call('renderDash()','renderDash signed in').includes('signin-card'),'signed in: no sign-in card');
+  get('fbReady=false;signIn.known=false;fbUser=null');ls.getItem=was;
+})();
+
 console.log('\n  '+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

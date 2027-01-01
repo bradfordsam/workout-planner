@@ -10959,11 +10959,13 @@ function renderDash(){
       <button class='done-btn' data-action='delete-log' data-id='${l.id}' title='Delete workout' style='background:var(--bad2);color:var(--bad);flex-shrink:0'>🗑️</button>
     </div>`).join('');
 
+  const signedOut=!!getStoredFbConfig()&&fbReady&&signIn.known&&!fbUser;
   return`<div class='view rag v-dash'>
     <div class='masthead'>
       <div class='mh-title'><span class='mh-l1'>My</span><span class='mh-l2'>Program</span></div>
       <span class='mh-side'>This Week</span>
     </div>
+    ${renderStrandedLink()}${signedOut?renderCloudCard():''}
     <div class='wk-grid'>${wkGrid}</div>
     ${bentoHTML}
     ${renderRecoveryBanner()}
@@ -10971,7 +10973,7 @@ function renderDash(){
     ${planCard}
     ${renderMRVWidget()}
     ${recentLogs?`<div class='sec-lbl mt16'>Recent</div>${recentLogs}`:''}
-    ${renderCloudCard()}
+    ${signedOut?'':renderCloudCard()}
   </div>${renderNav('dash')}`;
 }
 
@@ -13170,7 +13172,7 @@ function render(){
   flushStaleCentury();
   if(!S.program&&S.view!=='setup'){S.view='setup';}
   updateModals();
-  if(S.view==='setup'){root.innerHTML=renderSetup();return;}
+  if(S.view==='setup'){root.innerHTML=renderStrandedLink()+renderSetup();return;}
   if(S.view==='workout'){root.innerHTML=renderWorkout();return;}
   if(S.view==='mrv-breakdown'){root.innerHTML=renderMRVBreakdown();return;}
   if(S.view==='review-workout'){root.innerHTML=renderReviewWorkout();return;}
@@ -13840,18 +13842,25 @@ document.addEventListener('click',e=>{
   }
   if(a==='go-cloud-setup'){S.view='cloud';render();return;}
   if(a==='send-sign-in-link'){
-    if(!fbReady||!fbAuth){alert('Firebase not ready — check your config.');return;}
-    const emailEl=document.getElementById('signin-email');
-    const email=emailEl?.value?.trim();
-    if(!email){emailEl?.classList.add('shake');setTimeout(()=>emailEl?.classList.remove('shake'),400);return;}
+    const email=(document.getElementById('signin-email')?.value||'').trim();
+    if(!email){const el=document.getElementById('signin-email');el?.classList.add('shake');setTimeout(()=>el?.classList.remove('shake'),400);return;}
     btn.textContent='Sending…';btn.disabled=true;
-    fbAuth.sendSignInLinkToEmail(email,{url:location.href,handleCodeInApp:true})
-      .then(()=>{localStorage.setItem('emailForSignIn',email);alert('Link sent to '+email+'! Check your inbox and tap the link to sign in.');btn.textContent='Send Link';btn.disabled=false;})
-      .catch(e=>{alert('Error: '+e.message);btn.textContent='Send Link';btn.disabled=false;});
+    sendSignInLink(email);
+    return;
+  }
+  if(a==='use-sign-in-link'){
+    const email=(document.getElementById('signin-email')?.value||'').trim();
+    const pasted=(document.getElementById('signin-link')?.value||'').trim();
+    finishSignIn(email,pasted||signIn.pendingLink);
+    return;
+  }
+  if(a==='copy-sign-in-link'){
+    const done=()=>{btn.textContent='Copied ✓';};
+    navigator.clipboard?.writeText(signIn.strandedLink).then(done).catch(()=>prompt('Copy this link:',signIn.strandedLink));
     return;
   }
   if(a==='cloud-sign-out'){
-    if(fbAuth)fbAuth.signOut().then(()=>{fbUser=null;render();});
+    if(fbAuth)fbAuth.signOut().then(()=>{fbUser=null;signIn.error='';render();window.scrollTo(0,0);});
     return;
   }
   if(a==='save-fb-config'){
@@ -13882,8 +13891,8 @@ document.addEventListener('click',e=>{
   }
   if(a==='clear-fb-config'){
     localStorage.removeItem('fbConfig');
-    fbReady=false;fbUser=null;fbAuth=null;fbDb=null;
     if(fbAuth)fbAuth.signOut().catch(()=>{});
+    fbReady=false;fbUser=null;fbAuth=null;fbDb=null;signIn.known=false;signIn.error='';signIn.pendingLink='';
     S.view='dash';render();return;
   }
   if(a==='go-plan'){S.view='plan';render();return;}
@@ -15111,6 +15120,45 @@ document.addEventListener('input',e=>{
 // CLOUD SYNC (Firebase)
 // ─────────────────────────────────────────────
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=false;
+// Email-link sign-in. lastSignInEmail outlives sign-out so getting back in is one tap.
+// pendingLink: a link waiting for an email. strandedLink: opened in a browser with no config.
+const signIn={known:false,error:'',pendingLink:'',strandedLink:''};
+const isEmailLink=u=>/[?&]mode=signIn/.test(u)&&/[?&]oobCode=/.test(u);
+const lastEmail=()=>localStorage.getItem('lastSignInEmail')||localStorage.getItem('emailForSignIn')||'';
+const escAttr=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function signInErrorText(e){
+  const code=e&&e.code||'';
+  if(code==='auth/invalid-action-code'||code==='auth/expired-action-code')return 'That link is expired or already used. Send a new one.';
+  if(code==='auth/invalid-email')return 'That link was sent to a different email. Check the address.';
+  if(code==='auth/quota-exceeded')return 'Daily sign-in email limit reached. Use the newest link already in your inbox, or try tomorrow.';
+  if(code==='auth/network-request-failed')return 'No connection. Try again.';
+  return 'Sign-in failed: '+(e&&e.message||'unknown error');
+}
+function sendSignInLink(email){
+  signIn.error='';
+  if(!fbReady||!fbAuth){signIn.error='Still connecting. Try again in a moment.';render();return;}
+  // origin+path only: a used code left in the address must never ride into the next link
+  fbAuth.sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true})
+    .then(()=>{localStorage.setItem('emailForSignIn',email);localStorage.setItem('lastSignInEmail',email);localStorage.setItem('signInSentAt',String(Date.now()));signIn.pendingLink='';render();})
+    .catch(e=>{signIn.error=signInErrorText(e);render();});
+}
+function finishSignIn(email,link){
+  signIn.error='';
+  if(!fbReady||!fbAuth){signIn.error='Still connecting. Try again in a moment.';render();return;}
+  if(!link){signIn.error='Paste the sign-in link from the email first.';render();return;}
+  if(!fbAuth.isSignInWithEmailLink(link)){signIn.error='That is not a sign-in link. Long-press the button in the email and copy the link.';render();return;}
+  if(!email){signIn.pendingLink=link;signIn.error='Type the email the link was sent to.';render();return;}
+  fbAuth.signInWithEmailLink(email,link)
+    .then(()=>{localStorage.setItem('lastSignInEmail',email);localStorage.removeItem('emailForSignIn');localStorage.removeItem('signInSentAt');signIn.pendingLink='';})
+    .catch(e=>{
+      if(fbAuth&&fbAuth.currentUser)return; // already in: a replayed or double-tapped link is not a failure
+      // only a dead code is dropped; a wrong email or no signal keeps the link for another try
+      const dead=/invalid-action-code|expired-action-code/.test(e&&e.code||'');
+      signIn.pendingLink=dead?'':link;signIn.error=signInErrorText(e);render();
+    });
+}
+// Drop the one-time code from the address so a reload or reopen cannot replay it.
+function clearLinkFromUrl(){try{history.replaceState(null,'',location.pathname);}catch(e){}}
 
 function getStoredFbConfig(){
   try{return JSON.parse(localStorage.getItem('fbConfig')||'null');}catch(e){return null;}
@@ -15134,19 +15182,18 @@ async function initFirebase(cfg){
     fbReady=true;
     render(); // update UI now that Firebase is ready
     fbAuth.onAuthStateChanged(user=>{
-      fbUser=user;
+      fbUser=user;signIn.known=true;
+      if(user&&user.email)localStorage.setItem('lastSignInEmail',user.email);
+      if(user){signIn.error='';signIn.pendingLink='';}
       if(user)loadFromCloud();
       else render();
     });
     // Handle email link sign-in when returning from inbox link
     if(fbAuth.isSignInWithEmailLink(location.href)){
-      let email=localStorage.getItem('emailForSignIn');
-      if(!email)email=prompt('Please confirm your email address:');
-      if(email){
-        fbAuth.signInWithEmailLink(email,location.href)
-          .then(()=>localStorage.removeItem('emailForSignIn'))
-          .catch(e=>alert('Sign-in error: '+e.message));
-      }
+      const link=location.href,email=lastEmail();
+      clearLinkFromUrl();
+      if(email)finishSignIn(email,link);
+      else{signIn.pendingLink=link;render();}
     }
   }catch(e){console.error('Firebase init failed',e);fbReady=false;}
 }
@@ -15478,6 +15525,33 @@ function cloudSignOut(){
   fbAuth.signOut().then(()=>{fbUser=null;render();});
 }
 
+function renderSignInCard(){
+  const email=lastEmail(),sent=+localStorage.getItem('signInSentAt')||0;
+  const recent=sent&&Date.now()-sent<3600000;
+  const pending=!!signIn.pendingLink;
+  const field="class='ni' style='width:100%;box-sizing:border-box;text-align:left;padding:12px;font-size:16px;margin-bottom:8px'";
+  return`<div class='card' id='signin-card' style='margin-bottom:14px'>
+    <div class='sec-lbl' style='margin-bottom:6px'>☁️ Signed out · not syncing</div>
+    ${signIn.error?`<div role='alert' style='font-size:13px;color:var(--warn,#e0a030);margin-bottom:10px'>${escAttr(signIn.error)}</div>`:''}
+    ${recent&&!signIn.error?`<div style='font-size:13px;color:var(--ok);margin-bottom:10px'>Link sent to ${escAttr(email)}. Open the email on this phone and tap it.</div>`:''}
+    <input type='email' id='signin-email' autocomplete='email' placeholder='your@email.com' value='${escAttr(email)}' ${field}>
+    ${pending?`<button class='btn btn-p' data-action='use-sign-in-link'>Finish sign-in</button>`:''}
+    <button class='btn ${pending?'btn-g':'btn-p'}' data-action='send-sign-in-link'>${sent||signIn.error?'Send a new link':'Send sign-in link'}</button>
+    <div style='font-size:12px;color:var(--mut);margin:12px 0 6px'>Link opened somewhere else? Long-press it in the email, copy, and paste here.</div>
+    <input type='url' id='signin-link' autocomplete='off' placeholder='Paste sign-in link' ${field}>
+    <button class='btn btn-g btn-sm' data-action='use-sign-in-link'>Sign in with pasted link</button>
+  </div>`;
+}
+// Opened a sign-in link in a browser that was never set up: say so instead of doing nothing.
+function renderStrandedLink(){
+  if(!signIn.strandedLink)return'';
+  return`<div class='card' style='margin-bottom:14px'>
+    <div class='sec-lbl' style='margin-bottom:6px'>☁️ Finish in your workout app</div>
+    <div style='font-size:13px;color:var(--mut);margin-bottom:10px'>This browser is not set up for sync. Copy the link, open your workout app, and paste it into the sign-in box.</div>
+    <button class='btn btn-p' data-action='copy-sign-in-link'>Copy sign-in link</button>
+  </div>`;
+}
+
 function renderCloudCard(){
   const cfg=getStoredFbConfig();
   if(!cfg){
@@ -15487,23 +15561,13 @@ function renderCloudCard(){
       <button class='btn btn-s btn-sm' data-action='go-cloud-setup' style='width:auto'>Set up Cloud Sync →</button>
     </div>`;
   }
-  if(!fbReady){
+  if(!fbReady||(!fbUser&&!signIn.known)){
     return`<div class='card' style='margin-bottom:14px'>
       <div class='sec-lbl' style='margin-bottom:6px'>☁️ Cloud Sync</div>
       <div style='font-size:13px;color:var(--mut)'>Connecting…</div>
     </div>`;
   }
-  if(!fbUser){
-    return`<div class='card' style='margin-bottom:14px'>
-      <div class='sec-lbl' style='margin-bottom:6px'>☁️ Cloud Sync</div>
-      <div style='font-size:13px;color:var(--mut);margin-bottom:10px'>Enter your email — we'll send a one-tap sign-in link. No password, no redirect issues.</div>
-      <div style='display:flex;gap:8px'>
-        <input type='email' id='signin-email' class='ni' placeholder='your@email.com' style='flex:1;text-align:left;padding:10px 12px;font-size:13px'>
-        <button class='btn btn-p btn-sm' data-action='send-sign-in-link' style='width:auto'>Send Link</button>
-      </div>
-      <div style='font-size:11px;color:var(--mut);margin-top:8px'>Check your inbox and tap the link — opens the app and signs you in instantly.</div>
-    </div>`;
-  }
+  if(!fbUser)return renderSignInCard();
   return`<div class='card' style='margin-bottom:14px'>
     <div style='display:flex;align-items:center;justify-content:space-between'>
       <div><div class='sec-lbl' style='margin-bottom:2px'>☁️ Cloud Sync</div>
@@ -15583,6 +15647,7 @@ load();
 try{if(blockAutoTick()){replanCurrentWeek();save();}}catch(e){console.warn('auto block',e);}
 const _fbCfg=getStoredFbConfig();
 if(_fbCfg)initFirebase(_fbCfg);
+else if(isEmailLink(location.href))signIn.strandedLink=location.href;
 render();
 armReveals();
 const _rootEl=document.getElementById('root');
