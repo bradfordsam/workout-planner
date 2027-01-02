@@ -10651,6 +10651,7 @@ function renderSetup(){
   const isLast=step===2;
   return`<div class='setup'>
     ${step>1?`<button class='s-back' data-action='setup-back'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 18 9 12 15 6'/></svg> Back</button>`:'<div style="height:40px"></div>'}
+    ${step!==1||fbUser?'':getStoredFbConfig()?renderCloudCard():`<button class='btn btn-g btn-sm' data-action='go-cloud-setup' style='margin-bottom:14px'>Already use this app? Restore from Cloud Sync →</button>`}
     ${steps[step-1]}
     <div class='mt16'>
       <button class='btn ${isLast?'btn-ok':'btn-p'}' data-action='${isLast?'generate':'setup-next'}'>
@@ -13170,7 +13171,7 @@ function render(){
   // Cheap no-op unless a century draft survived past its own day (see the
   // function's note) — banks those reps before anything reads the tally.
   flushStaleCentury();
-  if(!S.program&&S.view!=='setup'){S.view='setup';}
+  if(!S.program&&S.view!=='setup'&&S.view!=='cloud'){S.view='setup';}
   updateModals();
   if(S.view==='setup'){root.innerHTML=renderStrandedLink()+renderSetup();return;}
   if(S.view==='workout'){root.innerHTML=renderWorkout();return;}
@@ -15160,6 +15161,10 @@ function finishSignIn(email,link){
 // Drop the one-time code from the address so a reload or reopen cannot replay it.
 function clearLinkFromUrl(){try{history.replaceState(null,'',location.pathname);}catch(e){}}
 
+// No program and no workouts: nothing worth uploading, and it must never outrank
+// the cloud copy on the first pull.
+const isBlankDevice=()=>!S.program&&!(S.logs||[]).length;
+
 function getStoredFbConfig(){
   try{return JSON.parse(localStorage.getItem('fbConfig')||'null');}catch(e){return null;}
 }
@@ -15214,7 +15219,7 @@ let lastCloudMergeRead=0;
 // the cloud, and the other phone correctly pulls... nothing.
 let cloudDirty=false;
 async function saveToCloud(){
-  if(!fbReady||!fbUser||!fbDb)return;
+  if(!fbReady||!fbUser||!fbDb||isBlankDevice())return;
   try{
     const ref=fbDb.collection('users').doc(fbUser.uid);
     // Read-merge-write. A blind set() replaced the ENTIRE cloud doc with this
@@ -15265,7 +15270,9 @@ async function saveToCloud(){
       lastCloudMergeRead=Date.now();
     }
     const data={cfg:S.cfg,program:S.program,logs:S.logs.slice(-LOG_KEEP),weekPlan:S.weekPlan,lastWeights:S.lastWeights,sleepLog:S.sleepLog||{},pushupLog:S.pushupLog||{},noBarLog:S.noBarLog||{},dmShoulderLog:S.dmShoulderLog||{},ptLog:S.ptLog||{},eveningMins:S.eveningMins||null,eveningLocation:S.eveningLocation||null,customExercises:S.customExercises||[],customTemplates:S.customTemplates||[],deletedSessions:(S.deletedSessions||[]).slice(-20),century:S.century||null,pyramid:S.pyramid||null,cindy:S.cindy||null,emom:S.emom||null,combatTest:S.combatTest||null,henry:S.henry||null,updatedAt:S.updatedAt||new Date().toISOString(),fieldUpdated:S.fieldUpdated||{}};
-    await ref.set(data);
+    // A freshly planned day carries tk:undefined, which Firestore rejects for the
+    // whole document. JSON drops it, matching what localStorage already keeps.
+    await ref.set(JSON.parse(JSON.stringify(data)));
     cloudDirty=false;// confirmed in the cloud
   }catch(e){console.error('Cloud save failed',e);}
 }
@@ -15428,6 +15435,7 @@ async function loadFromCloud(){
     const doc=await fbDb.collection('users').doc(fbUser.uid).get();
     if(doc.exists){
       const cloud=doc.data();
+      const blank=isBlankDevice(); // read before the merge fills S.logs
       // Additive collections: union by id on EVERY sync, regardless of which
       // side is newer. Logs stay sorted by workout DATE (not record id) so
       // backdated entries keep progression chronology intact. Logs additionally
@@ -15458,7 +15466,7 @@ async function loadFromCloud(){
         const cf=cloud.fieldUpdated||{},lf=S.fieldUpdated||{};
         const adopt=(k)=>{
           const cloudFieldNewer=(cf[k]||lf[k])?(cf[k]&&(!lf[k]||cf[k]>lf[k])):cloudGlobalNewer;
-          if(cloudFieldNewer&&cloud[k]!=null){
+          if((blank||cloudFieldNewer)&&cloud[k]!=null){
             S[k]=cloud[k];
             // Re-baseline the snapshot so the next save() doesn't read the
             // adopted content as a fresh local edit and re-bump its stamp.
@@ -15488,6 +15496,7 @@ async function loadFromCloud(){
       recalcLastWeights();
       lastCloudMergeRead=Date.now();// this WAS a full merge — saveToCloud can skip its read
       save();// persists merged state and uploads it back to the cloud
+      if(blank&&S.program&&S.view==='setup')S.view='dash';
     }else{
       await saveToCloud();// first login — push local data up
     }

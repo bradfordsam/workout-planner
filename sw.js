@@ -1,6 +1,6 @@
 // Service Worker for Workout Planner PWA
 // Bump this version whenever you want to force a refresh of cached files
-const CACHE_NAME = 'workout-planner-v119';
+const CACHE_NAME = 'workout-planner-v120';
 // Movement demos live in their own cache so an app update never throws away the ones already viewed.
 // Named after the pinned motion-data commit by analysis/demo-vendor.js. Never add demos/ to urlsToCache.
 const DEMO_CACHE = 'workout-demos-80680b7';

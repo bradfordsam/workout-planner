@@ -40,7 +40,7 @@ const sandbox={
 sandbox.window=sandbox;sandbox.addEventListener=()=>{};sandbox.removeEventListener=()=>{};
 const ctx=vm.createContext(sandbox);
 vm.runInContext(SRC,ctx,{filename:'app.js'});
-vm.runInContext('saveToCloud=async function(){};if(typeof pullFromCloudThrottled!=="undefined")pullFromCloudThrottled=function(){};',ctx);
+vm.runInContext('var saveToCloudSource=String(saveToCloud);saveToCloud=async function(){};if(typeof pullFromCloudThrottled!=="undefined")pullFromCloudThrottled=function(){};',ctx);
 const get=(e)=>vm.runInContext(e,ctx);
 const S=get('S');
 
@@ -866,6 +866,16 @@ clean(call('renderDash()','renderDash final'),'renderDash after the block is act
   get("signIn.known=true;fbUser={email:'a@example.com'}");
   ok(!call('renderDash()','renderDash signed in').includes('signin-card'),'signed in: no sign-in card');
   get('fbReady=false;signIn.known=false;fbUser=null');ls.getItem=was;
+})();
+
+// ─── Cloud upload safety (muse-inbox #75 follow-up) ───
+(function(){
+  const src=get('saveToCloudSource');
+  ok(/ref\.set\(JSON\.parse\(JSON\.stringify\(data\)\)\)/.test(src),'upload strips undefined (Firestore rejects it)');
+  ok(/\|\|isBlankDevice\(\)\)return/.test(src),'a blank device never uploads');
+  ok(call("(function(){const p=S.program,l=S.logs;S.program=null;S.logs=[];const b=isBlankDevice();S.program=p;S.logs=l;return b;})()",'blank')===true,'no program and no logs is blank');
+  const h=call("(function(){const p=S.program,v=S.view;S.program=null;S.view='setup';S.step=1;const h=renderSetup();S.program=p;S.view=v;return h;})()",'setup sign-in');
+  ok(typeof h==='string'&&h.includes("data-action='go-cloud-setup'"),'setup offers a way back to Cloud Sync');
 })();
 
 console.log('\n  '+pass+' passed, '+fail+' failed');

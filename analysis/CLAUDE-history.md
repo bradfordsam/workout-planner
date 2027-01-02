@@ -2859,3 +2859,10 @@ inside a template literal is invisible to the syntax check.
 Signed out, the sign-in card sits at the top of the dashboard. `lastSignInEmail` survives sign-out. The one-time code is
 stripped from the address as soon as it is read. A link opened elsewhere can be pasted into the card.
 Continue URL is origin+path only. Only a dead code drops a pending link.
+
+## Cloud upload failed after every re-plan (2027-01-02)
+`buildSession` returns its unused `tk` parameter, so freshly built days hold `tk: undefined`; Firestore rejects the
+whole `set()`. Measured on the emulator: after `finishWorkout` the log reached the cloud only after an app restart.
+`saveToCloud` now round-trips through JSON. The `tk` itself is NOT fixed: setting `tmpl.tk` would turn on the
+preserve path and change scheduling, which needs the balance sim first.
+A blank device (no program, no logs) never uploads and adopts every cloud singleton; setup offers sign-in.
