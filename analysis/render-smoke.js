@@ -846,24 +846,26 @@ ok(call("demoBtn(exById('battle_ropes'))+demoBtn(null)",'demo unmapped')==='','a
 S.view='dash';
 clean(call('renderDash()','renderDash final'),'renderDash after the block is active');
 
-// ─── Cloud sign-in states (muse-inbox #75) ───
+// sign-in card: signed-out states (muse-inbox #75)
 (function(){
-  const real=sandbox.localStorage.getItem;
-  sandbox.localStorage.getItem=k=>k==='fbConfig'?'{"apiKey":"k","projectId":"p"}':k==='lastSignInEmail'?"a'b@x.com":null;
-  const card=(set,label)=>{const h=call("(function(){"+set+";return renderCloudCard();})()",label);clean(h,label);return h||'';};
-  ok(card('fbReady=false;fbAuthKnown=false;fbInitFailed=false','card checking').includes('Checking sign-in'),'card waits for auth');
-  ok(card('fbInitFailed=true','card init failed').includes("data-action='retry-firebase'"),'init failure offers Retry');
-  const out=card('fbInitFailed=false;fbReady=true;fbAuthKnown=true;fbUser=null','card signed out');
-  ok(out.includes('a&#39;b@x.com')&&out.includes("id='signin-link'"),'signed-out card prefills the email (escaped) and takes a pasted link');
-  const dash=call('renderDash()','dash signed out')||'';
-  ok(dash.indexOf("id='signin-email'")>-1&&dash.indexOf("id='signin-email'")<dash.indexOf("class='wk-grid'"),'signed out sits above the week grid');
-  ok(card("pendingEmailLink='x'",'card confirm email').includes("data-action='finish-sign-in'"),'a link with no stored email asks inline');
-  ok(card("pendingEmailLink=null;fbUser={email:'me@x.com'}",'card signed in').includes('Signed in · me@x.com'),'signed-in email is shown');
-  for(const st of ['idle','ok','error'])clean(call("(function(){const p=S.program;S.program=null;cloudLoad='"+st+"';const h=renderSignIn();S.program=p;return h;})()",'signin '+st),'renderSignIn '+st);
-  ok(call("(function(){const p=S.program,l=S.logs;S.program=null;S.logs=[];const b=isBlankDevice();S.program=p;S.logs=l;return b;})()",'blank')===true,'an empty device is blank');
-  ok(call('isBlankDevice()','not blank')===false,'a device with a program is not blank');
-  get("fbUser=null;fbReady=false;fbAuthKnown=false;cloudLoad='idle'");
-  sandbox.localStorage.getItem=real;
+  const ls=sandbox.localStorage,was=ls.getItem;
+  ls.getItem=k=>k==='fbConfig'?'{"apiKey":"x"}':k==='lastSignInEmail'?"a'b@example.com":k==='signInSentAt'?String(simNowMs):null;
+  get('fbReady=true;signIn.known=true;fbUser=null');
+  const h=call('renderDash()','renderDash signed out');
+  clean(h,'renderDash signed out');
+  ok(h.indexOf('signin-card')>0&&h.indexOf('signin-card')<h.indexOf('wk-grid'),'signed out: the sign-in card sits above the week');
+  ok(h.split("id='signin-email'").length===2,'signed out: one sign-in form, not two');
+  ok(h.includes('a&#39;b@example.com'),'signed out: last email prefilled and escaped');
+  get("signIn.error=signInErrorText({code:'auth/invalid-action-code'});signIn.pendingLink='x'");
+  ok(call('renderSignInCard()','signin error').includes('Send a new link'),'expired link offers a new one');
+  get("signIn.error='';signIn.pendingLink='';signIn.strandedLink='x'");
+  clean(call('renderStrandedLink()','stranded link'),'stranded link card');
+  ok(call("(function(){const p=S.program,v=S.view;S.program=null;const el={innerHTML:''},g=document.getElementById,u=updateModals;document.getElementById=()=>el;updateModals=()=>{};render();document.getElementById=g;updateModals=u;S.program=p;S.view=v;return el.innerHTML;})()",'render stranded on fresh browser').includes('Copy sign-in link'),'never-set-up browser: the link card shows on the setup screen');
+  get("signIn.strandedLink='';signIn.known=false");
+  ok(!call('renderCloudCard()','card before auth restore').includes('signin-card'),'no signed-out flash before auth is restored');
+  get("signIn.known=true;fbUser={email:'a@example.com'}");
+  ok(!call('renderDash()','renderDash signed in').includes('signin-card'),'signed in: no sign-in card');
+  get('fbReady=false;signIn.known=false;fbUser=null');ls.getItem=was;
 })();
 
 console.log('\n  '+pass+' passed, '+fail+' failed');

@@ -2852,10 +2852,10 @@ inside a template literal is invisible to the syntax check.
   the canvas. Everything in `demos/` is cache-first in `DEMO_CACHE`, which survives app version bumps so viewed
   demos work offline at the gym; code changes reach the phone through `DEMO_V` in the URL. Clips show full range, deeper than Sam's shoulder stops in places: hence the
   follow-the-cues line. MoveKit media is off limits (licence).
-- **Sign-in recovery (2026-12-31, muse-inbox #75)** — measured on HEAD at 360px: the sign-in box sat 6,595px down
-  the dashboard; a device with no program was forced into setup with no way to Cloud Sync; the spent `oobCode`
-  stayed in the URL, so a reload prompted for email and then alerted `invalid-action-code`; SDK load failure showed
-  "Connecting…" forever. Firebase Spark sends only 5 email-link mails a day, so recovery also has a paste-the-link
-  box (works inside the app whatever browser opened the mail). A blank device (no program, no logs) never writes to
-  the cloud and adopts every cloud singleton on first pull: setup toggles stamp `fieldUpdated` and would otherwise
-  outrank the real data. Verified against the Auth and Firestore emulators, not production.
+
+- **Weekly variety (2026-12-31)**: PT hip pool, daily spine minimums and the five PT_PRESCRIBED movements rotate across three sets every Monday (`VARIETY_WEEK`). Sam was bored of them. Same ids, doses and budgets; Balance Lunges stays in all three (Bosu). To test a set, force `VARIETY_WEEK` in a copy and run render-smoke with `SMOKE_FILE`.
+
+## Email-link sign-in (muse-inbox #75, Jan 1 2027)
+Signed out, the sign-in card sits at the top of the dashboard. `lastSignInEmail` survives sign-out. The one-time code is
+stripped from the address as soon as it is read. A link opened elsewhere can be pasted into the card.
+Continue URL is origin+path only. Only a dead code drops a pending link.
